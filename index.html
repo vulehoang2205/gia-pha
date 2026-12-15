@@ -179,7 +179,6 @@
       <span class="hero-eyebrow">Sổ gia phả điện tử · Miễn phí</span>
       <h1>Lưu giữ <span class="accent">cội nguồn</span><br>dòng họ Việt</h1>
       <p class="lead">Cây phả trực quan, nhắc ngày giỗ âm lịch, lịch âm – dương và kho văn khấn 3 miền — mở ở điện thoại hay máy tính đều thấy giống nhau. Nhiều chi, nhiều nơi cùng ghép thành một dòng họ chung.</p>
-      <div class="welcome-bar" id="welcomeBar">👋 Xin chào</div>
       <div class="cta-row" id="ctaRow" style="margin-top:18px">
         <a class="btn primary big" href="#tai-khoan">Đăng ký miễn phí</a>
         <button class="btn big coffee-cta" id="coffeeBtn">☕ Mời tôi 1 ly cafe</button>
@@ -549,8 +548,6 @@
   } else {
     auth.onAuthStateChanged(function (u) {
       if (u) {
-        document.getElementById('welcomeBar').style.display = 'block';
-        document.getElementById('ctaRow').style.display = 'none';
         // Mở từ app đã cài (PWA): vào thẳng app
         try {
           if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) location.replace("app.html");
