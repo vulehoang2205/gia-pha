@@ -168,6 +168,7 @@
     <a class="hide-m" href="#tinh-nang">Tính năng</a>
     <a class="hide-m" href="#lich-vankhan">Lịch &amp; Văn khấn</a>
     <a class="hide-m" href="#cach-dung">Cách dùng</a>
+    <button class="btn sm coffee-nav" id="coffeeNavBtn" type="button">☕ Ủng hộ</button>
     <a class="btn sm primary" href="#tai-khoan">Đăng nhập</a>
   </nav>
 </header>
@@ -181,7 +182,7 @@
       <div class="welcome-bar" id="welcomeBar">👋 Xin chào</div>
       <div class="cta-row" id="ctaRow" style="margin-top:18px">
         <a class="btn primary big" href="#tai-khoan">Đăng ký miễn phí</a>
-        <button class="btn big on-dark" id="coffeeBtn">☕ Mời tôi 1 ly cafe</button>
+        <button class="btn big coffee-cta" id="coffeeBtn">☕ Mời tôi 1 ly cafe</button>
       </div>
       <div class="hero-trust"><span>Miễn phí toàn bộ tính năng</span><span>Không cần cài đặt</span><span>Dùng trên mọi thiết bị</span></div>
     </div>
@@ -636,7 +637,7 @@ if ('serviceWorker' in navigator) {
 <script>
 (function () {
   var bg = document.getElementById('coffeeBg'), box = document.getElementById('coffeeBox');
-  document.getElementById('coffeeBtn').onclick = function () {
+  var openCoffee = function () {
     box.innerHTML =
       '<button class="coffee-x" id="coffeeX">✕</button>' +
       '<div style="font-size:48px">☕</div>' +
@@ -650,6 +651,8 @@ if ('serviceWorker' in navigator) {
     document.getElementById('coffeeX').onclick = function () { bg.classList.add('hidden'); };
     bg.classList.remove('hidden');
   };
+  document.getElementById('coffeeBtn').onclick = openCoffee;
+  var cnb = document.getElementById('coffeeNavBtn'); if (cnb) cnb.onclick = openCoffee;
   bg.addEventListener('click', function (e) { if (e.target === bg) bg.classList.add('hidden'); });
 })();
 </script>

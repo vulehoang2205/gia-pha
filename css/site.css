@@ -75,3 +75,8 @@ h1,h2,h3{font-family:'Playfair Display',Georgia,serif; color:var(--ink); margin:
   font-size:15px; font-family:inherit; background:#fff; color:var(--ink);
 }
 .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--gold-soft); border-color:var(--gold)}
+
+.btn.coffee-cta{background:linear-gradient(160deg,#e8c766,#c19a3d);border-color:#a8822f;color:#3a2a08;font-weight:800;box-shadow:0 6px 18px rgba(193,154,61,.45)}
+.btn.coffee-cta:hover{filter:brightness(1.07)}
+.btn.coffee-nav{background:transparent;border-color:#c19a3d;color:#e8d5a3;font-weight:700}
+.btn.coffee-nav:hover{background:rgba(193,154,61,.18)}
