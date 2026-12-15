@@ -557,3 +557,16 @@ body.senior-mode .brand-title{font-size:27px}
   .dc-lunar{font-size:17px}
   .dc-btn{width:100%}
 }
+
+/* Tờ lịch Tổng quan v2: ảnh đủ hình, rõ nét */
+.dc-wrap{display:flex;align-items:stretch}
+.dc-art{flex:0 0 40%;height:auto;min-height:230px}
+.dc-art img{object-position:center 32%}
+.dc-main{flex:1;align-content:center}
+@media (max-width:900px){.dc-art{flex-basis:34%}}
+@media (max-width:640px){
+  .dc-wrap{flex-direction:column}
+  .dc-art{flex:none;height:auto;min-height:0;aspect-ratio:16/10}
+  .dc-art img{object-position:center 30%}
+  .dc-main{padding:14px 16px 16px}
+}

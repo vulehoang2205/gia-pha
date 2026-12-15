@@ -1072,6 +1072,7 @@
     }).join('');
     return '<div class="dash-cal">' +
       '<div class="dc-top"><span>Tiết ' + esc(Lunar.tietKhi(now)) + '</span><span>📅 Lịch hôm nay</span></div>' +
+      '<div class="dc-wrap">' +
       '<div class="dc-art"><img src="img/hero-family.jpg" alt="Gia đình Việt ba thế hệ sum họp" loading="lazy" onerror="this.parentNode.style.display=\'none\'"></div>' +
       '<div class="dc-main">' +
         '<div class="dc-day"><div class="dc-num">' + now.getDate() + '</div>' +
@@ -1084,7 +1085,7 @@
           '<div class="dc-hours"><span class="dc-hours-label">🌟 Giờ hoàng đạo:</span>' + hours + '</div>' +
         '</div>' +
         '<button class="btn ghost sm dc-btn" id="dcGoCal">Xem lịch &amp; văn khấn →</button>' +
-      '</div></div>';
+      '</div></div></div>';
   }
   function wireTodayCal(box) {
     var b = box.querySelector('#dcGoCal');
