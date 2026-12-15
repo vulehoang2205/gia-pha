@@ -81,10 +81,12 @@ td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
       <div class="toolbar">
         <input id="q" placeholder="🔍 Tìm theo email, tên dòng họ, UID…">
         <button class="btn sm" id="reload">↻ Tải lại</button>
+        <button class="btn sm" id="exportCsv">⬇ Xuất CSV email</button>
+        <button class="btn sm" id="offlineZip">⬇ Tải bản offline (.zip)</button>
       </div>
       <div style="overflow-x:auto">
       <table>
-        <thead><tr><th>Người dùng</th><th>Dòng họ</th><th>Gói</th><th>Hết hạn</th><th>Cấp / gia hạn gói</th></tr></thead>
+        <thead><tr><th>Người dùng</th><th>Dòng họ</th><th>Gói</th><th>Hết hạn</th><th>Cập nhật cuối</th><th>Cấp / gia hạn gói</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
       </div>
@@ -164,9 +166,13 @@ td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
     var list = users.filter(function (u) {
       return !q || (u.email + ' ' + u.clan + ' ' + u.uid).toLowerCase().indexOf(q) >= 0;
     });
-    var c = { classic: 0, gold: 0, platinum: 0, expSoon: 0, total: users.length };
+    var c = { classic: 0, gold: 0, platinum: 0, expSoon: 0, total: users.length, act7: 0, act30: 0, withEmail: 0 };
     users.forEach(function (u) {
       c[effTier(u)]++;
+      if (u.email) c.withEmail++;
+      var age = Date.now() - (u.updatedAt || 0);
+      if (u.updatedAt && age <= 7 * 864e5) c.act7++;
+      if (u.updatedAt && age <= 30 * 864e5) c.act30++;
       if (!u.expired && u.plan !== 'classic' && u.until) {
         var days = (new Date(u.until).getTime() - Date.now()) / 86400000;
         if (days >= 0 && days <= 7) c.expSoon++;
@@ -174,7 +180,8 @@ td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
     });
     $('statCards').innerHTML =
       stat(c.total, 'Tổng user') + stat(c.classic, '🥉 Classic') + stat(c.gold, '🥇 Gold') +
-      stat(c.platinum, '💎 Platinum') + stat(c.expSoon, '⏳ Hết hạn trong 7 ngày', c.expSoon > 0);
+      stat(c.platinum, '💎 Platinum') + stat(c.expSoon, '⏳ Hết hạn trong 7 ngày', c.expSoon > 0) +
+      stat(c.withEmail, '📧 Có email đăng nhập') + stat(c.act7, '🟢 Hoạt động 7 ngày') + stat(c.act30, '🟢 Hoạt động 30 ngày');
     $('rows').innerHTML = list.map(function (u) {
       var untilHtml;
       if (u.plan === 'classic' || !u.until) untilHtml = '<span class="muted">—</span>';
@@ -191,6 +198,7 @@ td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
         '<td>' + esc(u.clan || '—') + '<br><span class="muted">' + u.members + ' thành viên</span></td>' +
         '<td>' + planBadge(u.plan, u.expired) + '</td>' +
         '<td>' + untilHtml + '</td>' +
+        '<td class="muted">' + (u.updatedAt ? fmtD(new Date(u.updatedAt).toISOString()) : '—') + '</td>' +
         '<td><div class="ctl">' +
           '<select id="p_' + u.uid + '">' +
             '<option value="classic"' + (u.plan === 'classic' ? ' selected' : '') + '>🥉 Classic</option>' +
@@ -250,6 +258,67 @@ td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
       .then(function () { msg(uid, '✅ Đã hủy về Classic'); loadUsers(); })
       .catch(function (e) { msg(uid, '❌ ' + (e.message || e.code), false); });
   };
+  $('exportCsv').onclick = function () {
+    var rows = [['Email', 'UID', 'Dong ho', 'So thanh vien', 'Goi', 'Het han', 'Cap nhat cuoi']];
+    users.forEach(function (u) {
+      rows.push([u.email, u.uid, u.clan, u.members, u.plan, u.until || '',
+        u.updatedAt ? new Date(u.updatedAt).toISOString() : '']);
+    });
+    var csv = '\ufeff' + rows.map(function (r) {
+      return r.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'gia-pha-email-dang-nhap.csv';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  };
+
+  $('offlineZip').onclick = function () {
+    var btn = $('offlineZip'); btn.disabled = true; btn.textContent = '⏳ Đang đóng gói…';
+    var files = ['app.html', 'manifest.json', 'css/style.css', 'css/site.css', 'css/chatbot.css',
+      'js/lunar.js', 'js/store.js', 'js/tree.js', 'js/sample.js', 'js/app.js', 'js/app2.js',
+      'js/kinship.js', 'js/vankhan.js', 'js/gedcom.js', 'js/gallery.js', 'js/pdfimport.js',
+      'js/chatbot.js', 'js/qrcode.min.js', 'js/firebase-config.js', 'js/cloud.js', 'js/clan.js', 'icons/icon-192.png', 'icons/icon-512.png'];
+    function loadZip(cb) {
+      if (window.JSZip) return cb();
+      var s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+      s.onload = cb; s.onerror = function () { alert('Không tải được thư viện đóng gói, kiểm tra mạng rồi thử lại.'); done(); };
+      document.head.appendChild(s);
+    }
+    function done() { btn.disabled = false; btn.textContent = '⬇ Tải bản offline (.zip)'; }
+    loadZip(function () {
+      var zip = new JSZip();
+      var folder = zip.folder('gia-pha-offline');
+      folder.file('HUONG-DAN.txt',
+        'GIA PHẢ — BẢN DÙNG OFFLINE TRÊN MÁY\r\n' +
+        '===================================\r\n\r\n' +
+        '1. Giải nén file zip này ra một thư mục trên máy tính.\r\n' +
+        '2. Mở file app.html bằng trình duyệt (Chrome/Edge) là dùng được ngay,\r\n' +
+        '   không cần mạng, không cần đăng nhập.\r\n' +
+        '3. Dữ liệu lưu ngay trên trình duyệt của máy này. Muốn chuyển máy:\r\n' +
+        '   vào tab Sao lưu -> Xuất file sao lưu, sang máy mới nhập lại.\r\n' +
+        '4. Bản online đầy đủ (đồng bộ cloud, cả họ cùng sửa):\r\n' +
+        '   https://giaphadongho.io.vn\r\n\r\n' +
+        '© 2026 Vũ Lê Hoàng — Bản quyền đã được đăng ký.\r\n');
+      Promise.all(files.map(function (f) {
+        return fetch('/' + f).then(function (r) { return r.blob(); })
+          .then(function (b) { folder.file(f, b); })
+          .catch(function () {});
+      })).then(function () {
+        return zip.generateAsync({ type: 'blob' });
+      }).then(function (blob) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'gia-pha-offline.zip';
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        done();
+      }).catch(function () { alert('Đóng gói thất bại, thử lại sau.'); done(); });
+    });
+  };
+
 })();
 </script>
 </body>

@@ -339,7 +339,7 @@
   var authChecked = false;
   function enforceAuthGate() {
     var m = $('accountModal');
-    if (!m || !window.Cloud || !Cloud.supported) return;
+    if (!m || !window.Cloud || !Cloud.supported || location.protocol === 'file:') return;
     var locked = !Cloud.user;
     m.classList.toggle('locked', locked);
     var x = $('acClose'); if (x) x.style.display = locked ? 'none' : '';
