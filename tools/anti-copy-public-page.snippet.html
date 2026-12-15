@@ -1,0 +1,39 @@
+<!-- CHỐNG SAO CHÉP — trang công khai (chèn ngay trước </head> của xem-ho.html) -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<style>
+/* Chống sao chép (trang công khai) */
+body{ -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none; user-select:none; -webkit-touch-callout:none; }
+img{ -webkit-user-drag:none; user-select:none; pointer-events:none; }
+#gp-watermark{ position:fixed; inset:0; z-index:9999; pointer-events:none; overflow:hidden; }
+#gp-watermark span{ position:absolute; transform:translate(-50%,-50%) rotate(-30deg);
+  white-space:nowrap; font-size:22px; font-weight:700; color:rgba(23,77,131,.07); letter-spacing:2px; }
+</style>
+<script>
+/* Chống chuột phải / phím sao chép / kéo thả trên trang công khai */
+(function(){
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('copy', e => e.preventDefault());
+  document.addEventListener('cut', e => e.preventDefault());
+  document.addEventListener('dragstart', e => e.preventDefault());
+  document.addEventListener('keydown', e => {
+    const k = (e.key||'').toLowerCase();
+    if ((e.ctrlKey||e.metaKey) && ['c','x','s','u','p','a'].includes(k)) e.preventDefault(); // copy/cut/save/source/print/select-all
+    if (e.key === 'F12') e.preventDefault();
+    if ((e.ctrlKey||e.metaKey) && e.shiftKey && ['i','j','k'].includes(k)) e.preventDefault(); // devtools
+  });
+  // Watermark tên dòng họ (đọc từ tiêu đề trang, có sẵn sau khi load dữ liệu)
+  function addWm(){
+    if (document.getElementById('gp-watermark')) return;
+    const raw = ((document.getElementById('clanName')||{}).textContent || document.title || 'Gia Phả').replace(/🏛️/g,'').trim();
+    const name = raw.replace(/[<>&]/g, '');
+    const d = document.createElement('div'); d.id = 'gp-watermark';
+    let tiles = '';
+    for (let r=-2; r<6; r++) for (let c=-3; c<6; c++)
+      tiles += '<span style="top:'+(20+r*22)+'%;left:'+(10+c*22)+'%">'+name+'</span>';
+    d.innerHTML = tiles;
+    document.body.appendChild(d);
+  }
+  if (document.readyState === 'complete') addWm(); else window.addEventListener('load', addWm);
+  setTimeout(addWm, 3000); // dự phòng khi dữ liệu clan load chậm
+})();
+</script>

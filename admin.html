@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản trị — Gia Phả</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<style>
+:root{--paper:#faf5ea;--ink:#2e2418;--seal:#a63a2b;--gold:#c19a3d;--line:#d9cba8;--card:#fffdf7}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'Be Vietnam Pro',sans-serif;min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:20px}
+h1,h2{font-family:'Playfair Display',serif}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.topbar h1{margin:0;font-size:26px;color:var(--seal)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 16px;font-size:14px;cursor:pointer;font-family:inherit}
+.btn.primary{background:linear-gradient(135deg,#c19a3d,#a67c2e);color:#fff;border:none;font-weight:700}
+.btn.danger{color:var(--seal);border-color:#d8a49b}
+.btn.sm{padding:6px 10px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.login-card{max-width:380px;margin:80px auto;text-align:center}
+.login-card input{width:100%;padding:11px 12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat .n{font-family:'Playfair Display',serif;font-size:30px;font-weight:700}
+.stat .l{font-size:13px;color:#6b5c44}
+.stat.warn .n{color:var(--seal)}
+.toolbar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.toolbar input{flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;padding:10px 8px;border-bottom:2px solid var(--gold);font-size:13px;color:#6b5c44;white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.b-classic{background:#eee;color:#666}.b-gold{background:#fdf0d0;color:#8a6d1f;border:1px solid var(--gold)}
+.b-platinum{background:linear-gradient(135deg,#e8d5a3,#c19a3d);color:#4a3410}
+.b-expired{background:#f6d9d4;color:var(--seal)}
+.until-ok{color:#2e7d32}.until-soon{color:#b26a00;font-weight:700}.until-out{color:var(--seal);font-weight:700}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.ctl select,.ctl input{padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-family:inherit}
+.warnbox{background:#fdf0d0;border:1px solid var(--gold);border-radius:10px;padding:12px;margin-bottom:12px;font-size:14px}
+.muted{color:#6b5c44;font-size:12px}
+.uid{font-family:monospace;font-size:12px;color:#6b5c44}
+@media(max-width:720px){table,thead,tbody,tr,td,th{display:block}thead{display:none}td{border:none;padding:6px 0}tr{border-bottom:2px solid var(--line);display:block;padding:10px 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Đăng nhập -->
+  <div id="loginView" class="card login-card">
+    <h1>🔐 Quản trị Gia Phả</h1>
+    <p class="muted">Chỉ tài khoản quản trị mới vào được.</p>
+    <input id="adEmail" type="email" placeholder="Email quản trị" autocomplete="username">
+    <input id="adPass" type="password" placeholder="Mật khẩu" autocomplete="current-password">
+    <button class="btn primary" id="adLogin" style="width:100%;margin-top:8px">Đăng nhập</button>
+    <p id="adErr" class="muted" style="color:var(--seal)"></p>
+  </div>
+
+  <!-- Không có quyền -->
+  <div id="deniedView" class="card login-card" hidden>
+    <h1>⛔ Không có quyền</h1>
+    <p>Tài khoản này không phải quản trị viên.</p>
+    <button class="btn" id="adLogout2">Đăng xuất</button>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashView" hidden>
+    <div class="topbar">
+      <h1>📊 Quản trị người dùng</h1>
+      <div><span class="muted" id="adWho"></span> <button class="btn sm" id="adLogout">Đăng xuất</button></div>
+    </div>
+    <div id="rulesWarn" class="warnbox" hidden>
+      ⚠️ Không đọc được danh sách user — có thể <b>Firestore Rules mới chưa được publish</b>. Hãy publish file <b>firestore.rules</b> trong Firebase Console rồi tải lại trang.
+    </div>
+    <div class="stats" id="statCards"></div>
+    <div class="card">
+      <div class="toolbar">
+        <input id="q" placeholder="🔍 Tìm theo email, tên dòng họ, UID…">
+        <button class="btn sm" id="reload">↻ Tải lại</button>
+      </div>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Người dùng</th><th>Dòng họ</th><th>Gói</th><th>Hết hạn</th><th>Cấp / gia hạn gói</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var ADMIN_EMAIL = 'vulehoang2205@gmail.com';
+  var app = firebase.initializeApp(window.GIAPHA_FIREBASE_CONFIG);
+  var auth = firebase.auth(), db = firebase.firestore();
+  var users = [];
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmtD(iso) { try { var d = new Date(iso); return d.toLocaleDateString('vi-VN'); } catch (e) { return '—'; } }
+  function planBadge(p, expired) {
+    if (expired) return '<span class="badge b-expired">Hết hạn</span>';
+    var m = { classic: ['🥉 Classic', 'b-classic'], gold: ['🥇 Gold', 'b-gold'], platinum: ['💎 Platinum', 'b-platinum'] }[p] || ['🥉 Classic', 'b-classic'];
+    return '<span class="badge ' + m[1] + '">' + m[0] + '</span>';
+  }
+
+  /* Đăng nhập */
+  $('adLogin').onclick = function () {
+    $('adErr').textContent = '';
+    auth.signInWithEmailAndPassword($('adEmail').value.trim(), $('adPass').value)
+      .catch(function (e) { $('adErr').textContent = 'Đăng nhập thất bại: ' + (e.message || e.code); });
+  };
+  $('adPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('adLogin').click(); });
+  function doLogout() { auth.signOut(); }
+  $('adLogout').onclick = doLogout; $('adLogout2').onclick = doLogout;
+
+  auth.onAuthStateChanged(function (u) {
+    $('loginView').hidden = !!u;
+    if (!u) { $('deniedView').hidden = true; $('dashView').hidden = true; return; }
+    if ((u.email || '').toLowerCase() !== ADMIN_EMAIL) {
+      $('deniedView').hidden = false; $('dashView').hidden = true; return;
+    }
+    $('deniedView').hidden = true; $('dashView').hidden = false;
+    $('adWho').textContent = u.email;
+    loadUsers();
+  });
+
+  /* Tải danh sách user */
+  function loadUsers() {
+    $('rulesWarn').hidden = true;
+    db.collection('giapha_users').get().then(function (snap) {
+      users = [];
+      snap.forEach(function (doc) {
+        var d = doc.data() || {};
+        var inner = d.data || {};
+        var plan = (d.plan === 'gold' || d.plan === 'platinum') ? d.plan : 'classic';
+        var until = d.planUntil || null;
+        var expired = plan !== 'classic' && until && new Date(until).getTime() < Date.now();
+        users.push({
+          uid: doc.id,
+          email: d.email || '',
+          clan: inner.clanName || '',
+          members: (inner.members && inner.members.length) || 0,
+          plan: plan, until: until, expired: !!expired,
+          updatedAt: d.updatedAt || 0
+        });
+      });
+      render();
+    }).catch(function () { $('rulesWarn').hidden = false; });
+  }
+  $('reload').onclick = loadUsers;
+  $('q').addEventListener('input', render);
+
+  function effTier(u) { return u.expired ? 'classic' : u.plan; }
+
+  function render() {
+    var q = $('q').value.trim().toLowerCase();
+    var list = users.filter(function (u) {
+      return !q || (u.email + ' ' + u.clan + ' ' + u.uid).toLowerCase().indexOf(q) >= 0;
+    });
+    var c = { classic: 0, gold: 0, platinum: 0, expSoon: 0, total: users.length };
+    users.forEach(function (u) {
+      c[effTier(u)]++;
+      if (!u.expired && u.plan !== 'classic' && u.until) {
+        var days = (new Date(u.until).getTime() - Date.now()) / 86400000;
+        if (days >= 0 && days <= 7) c.expSoon++;
+      }
+    });
+    $('statCards').innerHTML =
+      stat(c.total, 'Tổng user') + stat(c.classic, '🥉 Classic') + stat(c.gold, '🥇 Gold') +
+      stat(c.platinum, '💎 Platinum') + stat(c.expSoon, '⏳ Hết hạn trong 7 ngày', c.expSoon > 0);
+    $('rows').innerHTML = list.map(function (u) {
+      var untilHtml;
+      if (u.plan === 'classic' || !u.until) untilHtml = '<span class="muted">—</span>';
+      else {
+        var days = Math.ceil((new Date(u.until).getTime() - Date.now()) / 86400000);
+        var cls = days < 0 ? 'until-out' : (days <= 7 ? 'until-soon' : 'until-ok');
+        var txt = days < 0 ? 'Đã hết hạn' : ('còn ' + days + ' ngày');
+        untilHtml = '<span class="' + cls + '">' + fmtD(u.until) + '<br>' + txt + '</span>';
+      }
+      var defDate = '';
+      try { defDate = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10); } catch (e) {}
+      return '<tr>' +
+        '<td><b>' + esc(u.email || '(chưa rõ email)') + '</b><br><span class="uid">' + esc(u.uid.slice(0, 10)) + '…</span></td>' +
+        '<td>' + esc(u.clan || '—') + '<br><span class="muted">' + u.members + ' thành viên</span></td>' +
+        '<td>' + planBadge(u.plan, u.expired) + '</td>' +
+        '<td>' + untilHtml + '</td>' +
+        '<td><div class="ctl">' +
+          '<select id="p_' + u.uid + '">' +
+            '<option value="classic"' + (u.plan === 'classic' ? ' selected' : '') + '>🥉 Classic</option>' +
+            '<option value="gold"' + (u.plan === 'gold' ? ' selected' : '') + '>🥇 Gold</option>' +
+            '<option value="platinum"' + (u.plan === 'platinum' ? ' selected' : '') + '>💎 Platinum</option>' +
+          '</select>' +
+          '<input type="date" id="d_' + u.uid + '" value="' + defDate + '" title="Ngày hết hạn">' +
+          '<button class="btn sm" onclick="adSet(\'' + u.uid + '\',1)">+1 tháng</button>' +
+          '<button class="btn sm" onclick="adSet(\'' + u.uid + '\',12)">+1 năm</button>' +
+          '<button class="btn primary sm" onclick="adSave(\'' + u.uid + '\')">Lưu</button>' +
+          (u.plan !== 'classic' ? '<button class="btn danger sm" onclick="adCancel(\'' + u.uid + '\')">Hủy gói</button>' : '') +
+        '</div><div class="muted" id="m_' + u.uid + '"></div></td>' +
+      '</tr>';
+    }).join('') || '<tr><td colspan="5" class="muted">Chưa có user nào.</td></tr>';
+  }
+  function stat(n, l, warn) {
+    return '<div class="stat' + (warn ? ' warn' : '') + '"><div class="n">' + n + '</div><div class="l">' + l + '</div></div>';
+  }
+
+  function baseTime(u) {
+    var t = Date.now();
+    if (u.until) { try { var x = new Date(u.until).getTime(); if (x > t) t = x; } catch (e) {} }
+    return t;
+  }
+  function findU(uid) { return users.filter(function (x) { return x.uid === uid; })[0]; }
+  function msg(uid, t, ok) {
+    var el = $('m_' + uid); if (!el) return;
+    el.textContent = t; el.style.color = ok === false ? 'var(--seal)' : '#2e7d32';
+  }
+
+  /* +N tháng kể từ hạn hiện tại (nếu còn) */
+  window.adSet = function (uid, months) {
+    var u = findU(uid); if (!u) return;
+    var p = $('p_' + uid).value;
+    if (p === 'classic') { msg(uid, 'Chọn gói Gold/Platinum trước khi gia hạn', false); return; }
+    var until = new Date(baseTime(u)); until.setMonth(until.getMonth() + months);
+    db.collection('giapha_users').doc(uid).update({ plan: p, planUntil: until.toISOString() })
+      .then(function () { msg(uid, '✅ Đã cấp ' + p + ' đến ' + fmtD(until.toISOString())); loadUsers(); })
+      .catch(function (e) { msg(uid, '❌ ' + (e.message || e.code), false); });
+  };
+  /* Lưu theo select + ngày chọn */
+  window.adSave = function (uid) {
+    var p = $('p_' + uid).value, dv = $('d_' + uid).value;
+    var data = { plan: p, planUntil: null };
+    if (p !== 'classic') {
+      if (!dv) { msg(uid, 'Chọn ngày hết hạn', false); return; }
+      data.planUntil = new Date(dv + 'T23:59:59').toISOString();
+    }
+    db.collection('giapha_users').doc(uid).update(data)
+      .then(function () { msg(uid, '✅ Đã lưu'); loadUsers(); })
+      .catch(function (e) { msg(uid, '❌ ' + (e.message || e.code), false); });
+  };
+  /* Hủy gói về Classic */
+  window.adCancel = function (uid) {
+    if (!confirm('Hủy gói của user này về Classic?')) return;
+    db.collection('giapha_users').doc(uid).update({ plan: 'classic', planUntil: null })
+      .then(function () { msg(uid, '✅ Đã hủy về Classic'); loadUsers(); })
+      .catch(function (e) { msg(uid, '❌ ' + (e.message || e.code), false); });
+  };
+})();
+</script>
+</body>
+</html>

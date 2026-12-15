@@ -1,0 +1,113 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function authed() { return request.auth != null; }
+    /* Quản trị viên: chủ app (email cố định), được xem danh sách user và cấp/hủy gói */
+    function isAdmin() { return authed() && request.auth.token.email == 'vulehoang2205@gmail.com'; }
+    function clanMembers(clanId) {
+      return get(/databases/$(database)/documents/clans/$(clanId)).data.members;
+    }
+    function clanRole(clanId) { return clanMembers(clanId)[request.auth.uid]; }
+    function isClanMember(clanId) { return authed() && clanRole(clanId) in ['owner', 'editor', 'viewer']; }
+    function isClanEditor(clanId) { return authed() && clanRole(clanId) in ['owner', 'editor']; }
+    function isClanOwner(clanId) {
+      return authed()
+        && get(/databases/$(database)/documents/clans/$(clanId)).data.ownerUid == request.auth.uid;
+    }
+    function clanIsPublic(clanId) {
+      return get(/databases/$(database)/documents/clans/$(clanId)).data.isPublic == true;
+    }
+
+    /* Cây cá nhân theo tài khoản — plan/planUntil chỉ admin sửa (user không tự nâng gói được) */
+    match /giapha_users/{uid} {
+      allow get: if authed() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if authed() && request.auth.uid == uid;
+      allow update: if authed() && request.auth.uid == uid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['plan', 'planUntil']);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan', 'planUntil']);
+      allow delete: if authed() && request.auth.uid == uid;
+
+      /* Kho tư liệu cá nhân: ảnh + giấy tờ, mỗi tư liệu 1 document */
+      match /gallery/{itemId} {
+        allow read, write: if authed() && request.auth.uid == uid;
+      }
+    }
+
+    /* Mã mời: ai đăng nhập cũng tra được (chỉ thấy tên dòng họ, không thấy cây) */
+    match /clanInvites/{code} {
+      allow read: if authed();
+      allow create: if authed()
+        && !exists(/databases/$(database)/documents/clanInvites/$(code))
+        && request.resource.data.keys().hasOnly(['clanId', 'name']);
+      allow update, delete: if authed()
+        && get(/databases/$(database)/documents/clans/$(resource.data.clanId)).data.ownerUid == request.auth.uid;
+    }
+
+    /* Slug trang công khai: ai cũng tra được (không cần đăng nhập) */
+    match /clanSlugs/{slug} {
+      allow read: if true;
+      allow create: if authed()
+        && !exists(/databases/$(database)/documents/clanSlugs/$(slug))
+        && request.resource.data.keys().hasOnly(['clanId'])
+        && get(/databases/$(database)/documents/clans/$(request.resource.data.clanId)).data.ownerUid == request.auth.uid;
+      allow update, delete: if authed()
+        && get(/databases/$(database)/documents/clans/$(resource.data.clanId)).data.ownerUid == request.auth.uid;
+    }
+
+    /* Bộ đếm số tài khoản đăng ký: ai cũng đọc; user đã đăng nhập được +1 */
+    match /stats/public {
+      allow read: if true;
+      allow create: if authed()
+        && request.resource.data.keys().hasOnly(['userCount'])
+        && request.resource.data.userCount == 1;
+      allow update: if authed()
+        && request.resource.data.keys().hasOnly(['userCount'])
+        && request.resource.data.userCount == resource.data.userCount + 1;
+    }
+
+    /* Dòng họ chung */
+    match /clans/{clanId} {
+      allow get: if authed() || resource.data.isPublic == true;
+      allow list: if (authed() && resource.data.members[request.auth.uid] in ['owner', 'editor', 'viewer'])
+        || (resource.data.isPublic == true && resource.data.listed == true);
+      allow create: if authed()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.members[request.auth.uid] == 'owner'
+        && request.resource.data.keys().hasOnly(['name', 'ownerUid', 'members', 'inviteCode', 'createdAt', 'updatedAt', 'memberCount']);
+      allow update: if isClanOwner(clanId)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.keys().hasOnly(['name', 'ownerUid', 'members', 'inviteCode', 'createdAt', 'updatedAt', 'memberCount', 'isPublic', 'slug', 'privacyMode', 'listed', 'province']);
+      allow delete: if isClanOwner(clanId);
+
+      /* Cây của dòng họ: thành viên + khách xem trang công khai */
+      match /tree/{docId} {
+        allow read: if isClanMember(clanId) || clanIsPublic(clanId);
+        allow write: if isClanEditor(clanId);
+      }
+
+      /* Kho tư liệu của dòng họ: ảnh + giấy tờ dùng chung */
+      match /gallery/{itemId} {
+        allow read: if isClanMember(clanId) || clanIsPublic(clanId);
+        allow write: if isClanEditor(clanId);
+      }
+
+      /* Yêu cầu tham gia */
+      match /joinRequests/{uid} {
+        allow create: if authed() && request.auth.uid == uid
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.status == 'pending'
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'treeData', 'status', 'createdAt']);
+        allow get: if authed() && (request.auth.uid == uid || isClanOwner(clanId));
+        allow list: if isClanOwner(clanId);
+        allow update: if isClanOwner(clanId)
+          || (authed() && request.auth.uid == uid && resource.data.status != 'pending'
+              && request.resource.data.status == 'pending'
+              && request.resource.data.uid == request.auth.uid);
+        allow delete: if isClanOwner(clanId);
+      }
+    }
+  }
+}

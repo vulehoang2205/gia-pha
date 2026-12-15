@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#20302a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gia Phả">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Gia Phả — Sổ gia phả điện tử</title>
+<meta name="description" content="Sổ gia phả điện tử: cây phả trực quan, ngày giỗ âm lịch, đồng bộ cloud theo tài khoản, dòng họ chung. Dữ liệu offline-first, riêng tư.">
+<meta name="theme-color" content="#20302a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23013327'/%3E%3Cg fill='%23d9a441'%3E%3Ccircle cx='32' cy='21' r='13'/%3E%3Crect x='29' y='30' width='6' height='17' rx='2'/%3E%3C/g%3E%3Cpath d='M32 47 l-11 9 M32 47 l11 9' stroke='%23d9a441' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/chatbot.css">
+<style id="tree-svg-css">
+.tnode{cursor:pointer}
+.person-card{fill:#fff8e7;stroke:#a63a2b;stroke-width:2}
+.person-card-root{fill:#7e2a1f;stroke:#c19a3d;stroke-width:2.5}
+.person-card-inner{fill:none;stroke:#c19a3d;stroke-width:1}
+.person-card-inner-root{stroke:#e8d5a3}
+.tnode:hover .person-card{stroke:#c19a3d;stroke-width:3}
+.gen-band{fill:#a63a2b}
+.gen-band-root{fill:#5d1f16}
+.gen-band-t{font:700 11.5px 'Playfair Display',serif;fill:#f3d98b;letter-spacing:2px}
+.gen-band-t-root{fill:#e8d5a3}
+.person-name{font:700 15px 'Playfair Display',serif;fill:#5d1f16}
+.person-name-root{fill:#f3d98b}
+.person-sub{font:400 11.5px 'Be Vietnam Pro',sans-serif;fill:#7a5a33}
+.person-sub-root{fill:#e8d5a3}
+.avatar-init{font:700 22px 'Playfair Display',serif;fill:#fdf6e3}
+.card-ring-sel{fill:none;stroke:#c19a3d;stroke-width:3}
+.card-ring-root{fill:none;stroke:#c19a3d;stroke-width:2;stroke-dasharray:7 5}
+.deceased-mark{font-size:13px;fill:#a63a2b}
+.spouse-link{stroke:#8a5a3b;stroke-width:1.8}
+.spouse-knot{fill:#c19a3d;stroke:#8a6d3b;stroke-width:1}
+.drop{stroke:#8a5a3b;stroke-width:1.8;fill:none}
+.cb-circle{fill:#a63a2b;stroke:#f3d98b;stroke-width:2}
+.cb-t{font:700 16px 'Be Vietnam Pro',sans-serif;fill:#fdf6e3}
+.cb-count{font:600 12px 'Be Vietnam Pro',sans-serif;fill:#8a6d3b}
+.gen-label{font:700 15px 'Playfair Display',serif;fill:#a63a2b;letter-spacing:1px}
+.role-ribbon{fill:#20302a;stroke:#c19a3d;stroke-width:1}
+.role-ribbon-t{font:700 12px 'Be Vietnam Pro',sans-serif;fill:#f3d98b}
+.tree-title{font:800 34px 'Playfair Display',serif;fill:#5d1f16;letter-spacing:2px}
+.tree-subtitle{font:400 14px 'Be Vietnam Pro',sans-serif;fill:#7a5a33}
+.tree-ornament{font-size:16px;fill:#c19a3d;letter-spacing:4px}
+.empty-tree{font:500 18px 'Be Vietnam Pro',sans-serif;fill:#a89a78}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">🏛️</span>
+    <div>
+      <div class="brand-title">Gia Phả</div>
+      <div class="brand-sub" id="clanNameLabel">Dòng họ</div>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <input id="globalSearch" type="text" placeholder="🔍 Tìm thành viên theo tên…" autocomplete="off">
+    <div id="searchResults" class="search-results hidden"></div>
+  </div>
+  <div class="privacy-badge" title="Dữ liệu lưu trên máy của bạn; đăng nhập để đồng bộ cloud theo tài khoản">🔒 Riêng tư</div>
+  <button class="btn ghost sm" id="dsBadge" hidden title="Đang xem cây dòng họ chung — bấm để quản lý">🏛️</button>
+  <button class="btn ghost sm" id="seniorBtn" title="Chế độ người cao tuổi: chữ to, nút to">👴 Chữ to</button>
+  <button class="btn sm account-cta" id="accountBtn" title="Đăng nhập để đồng bộ dữ liệu theo tài khoản">👤 Đăng nhập</button>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="dashboard">🏠 Tổng quan</button>
+  <button class="tab" data-tab="clan">🏛️ Dòng họ</button>
+  <button class="tab" data-tab="sharedclan">🤝 Dòng họ chung</button>
+  <button class="tab" data-tab="tree">🌳 Cây gia phả</button>
+  <button class="tab" data-tab="members">👥 Thành viên</button>
+  <button class="tab" data-tab="events">🕯️ Ngày giỗ &amp; Sự kiện</button>
+  <button class="tab" data-tab="calendar">📅 Lịch &amp; Văn khấn</button>
+  <button class="tab" data-tab="kinship">🧮 Xưng hô</button>
+  <button class="tab" data-tab="gallery">🖼️ Thư viện</button>
+  <button class="tab" data-tab="fund">💰 Quỹ họ</button>
+  <button class="tab" data-tab="backup">💾 Sao lưu</button>
+</nav>
+
+<main>
+  <!-- TỔNG QUAN -->
+  <section id="view-dashboard" class="view active">
+    <div id="dashboardContent"></div>
+  </section>
+
+  <!-- THÔNG TIN DÒNG HỌ -->
+  <section id="view-clan" class="view">
+    <div id="clanContent"></div>
+  </section>
+
+  <!-- DÒNG HỌ CHUNG -->
+  <section id="view-sharedclan" class="view">
+    <div id="proposalsBox"></div>
+    <div id="sharedClanContent"></div>
+    <div id="clanDirectory"></div>
+  </section>
+
+  <!-- CÂY GIA PHẢ -->
+  <section id="view-tree" class="view">
+    <div class="tree-toolbar">
+      <label class="root-pick">Gốc xem:
+        <select id="rootSelect"></select>
+      </label>
+      <button class="btn ghost" id="btnWholeTree">⤢ Toàn cảnh</button>
+      <button class="btn ghost" id="btnFit">🗺 Vừa khung</button>
+      <button class="btn ghost" id="btnZoomIn">＋</button>
+      <button class="btn ghost" id="btnZoomOut">－</button>
+      <button class="btn ghost" id="btnExportPng">🖼 Xuất PNG</button>
+      <button class="btn ghost" id="btnTreeMap">🗺 Bản đồ nhỏ</button>
+      <button class="btn ghost" id="btnTreeFull">⛶ Toàn màn hình</button>
+      <button class="btn primary" id="btnAddFromTree">＋ Thêm thành viên</button>
+    </div>
+    <div class="tree-body">
+      <div class="tree-canvas-wrap" id="treeWrap">
+        <div class="couplet couplet-l" aria-hidden="true"><span>Tổ</span><span>tông</span><span>công</span><span>đức</span><span>thiên</span><span>niên</span><span>thịnh</span></div>
+        <div class="couplet couplet-r" aria-hidden="true"><span>Tử</span><span>tôn</span><span>hiếu</span><span>thảo</span><span>vạn</span><span>đại</span><span>vinh</span></div>
+        <svg id="treeSvg" class="tree-svg"></svg>
+        <div id="treeGutter" class="tree-gutter"></div>
+        <div id="treeMinimap" class="tree-minimap hidden">
+          <div class="tree-minimap-head">Vùng đang xem</div>
+          <canvas id="treeMinimapCv" width="168" height="110"></canvas>
+        </div>
+      </div>
+      <aside id="memberPanel" class="member-panel hidden"></aside>
+    </div>
+    <p class="tree-hint">Kéo để di chuyển · Chụm 2 ngón (hoặc lăn chuột) để phóng to/thu nhỏ · Chạm vào thẻ để xem hồ sơ · Nút ＋/－ thu gọn từng nhánh · Anh chị em xếp con cả → con út từ trái sang phải</p>
+  </section>
+
+  <!-- THÀNH VIÊN -->
+  <section id="view-members" class="view">
+    <div class="members-toolbar">
+      <input id="memberSearch" type="text" placeholder="🔍 Lọc theo tên…">
+      <select id="filterGen"><option value="">Mọi đời</option></select>
+      <select id="filterBranch"><option value="">Mọi chi nhánh</option></select>
+      <select id="filterAlive">
+        <option value="">Còn sống &amp; đã mất</option>
+        <option value="alive">Còn sống</option>
+        <option value="deceased">Đã mất</option>
+      </select>
+      <button class="btn ghost" id="btnDupCheck">🔍 Kiểm tra trùng người</button>
+      <button class="btn primary" id="btnAddMember">＋ Thêm thành viên</button>
+    </div>
+    <div id="dupBox"></div>
+    <div id="memberList" class="member-grid"></div>
+  </section>
+
+  <!-- NGÀY GIỖ & SỰ KIỆN -->
+  <section id="view-events" class="view">
+    <div class="events-head">
+      <h2>🕯️ Ngày giỗ &amp; Sự kiện</h2>
+      <div class="row-flex">
+        <button class="btn ghost" id="btnNotify">🔔 Bật nhắc giỗ</button>
+        <button class="btn ghost" id="btnExportICS">📥 Xuất lịch (.ics)</button>
+        <button class="btn primary" id="btnAddEvent">＋ Thêm sự kiện</button>
+      </div>
+    </div>
+    <p class="muted">Ngày giỗ được tính theo <b>âm lịch</b> từ ngày mất của thành viên. Sự kiện do bạn tự thêm có thể chọn âm hoặc dương lịch.</p>
+    <div class="events-cols">
+      <div>
+        <h3>🕯️ Ngày giỗ sắp tới</h3>
+        <div id="gioList" class="event-list"></div>
+      </div>
+      <div>
+        <h3>📅 Sự kiện của dòng họ</h3>
+        <div id="eventList" class="event-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LỊCH & VĂN KHẤN -->
+  <section id="view-calendar" class="view"></section>
+
+  <!-- XƯNG HÔ -->
+  <section id="view-kinship" class="view">
+    <h2>🧮 Máy tính xưng hô</h2>
+    <p class="muted">Chọn hai người, hệ thống tự tính cách xưng hô và tìm tổ tiên chung gần nhất.</p>
+    <div class="card-box">
+      <div class="row-flex">
+        <label>Người thứ nhất<select id="kinA"></select></label>
+        <button class="btn ghost" id="kinSwap" title="Đảo vị trí">🔄</button>
+        <label>Người thứ hai<select id="kinB"></select></label>
+        <button class="btn primary" id="kinCalc">Tính xưng hô</button>
+      </div>
+      <div id="kinResult" class="kin-result"></div>
+    </div>
+  </section>
+
+  <!-- THƯ VIỆN ẢNH -->
+  <section id="view-gallery" class="view">
+    <div class="events-head">
+      <h2>🖼️ Kho tư liệu dòng họ</h2>
+      <label class="btn primary file-btn" id="galleryAddBtn">＋ Thêm tư liệu<input type="file" id="galleryFile" accept="image/*" multiple hidden></label>
+    </div>
+    <p class="muted">Ảnh tổ tiên, nhà thờ họ, giấy tờ, bằng khen, sắc phong… <span id="galleryCount"></span></p>
+    <p class="muted-sm" id="gallerySync">☁️ Đang kiểm tra đồng bộ…</p>
+    <div class="row-flex" style="margin-bottom:10px">
+      <select id="galleryKind">
+        <option value="photo">🖼️ Ảnh</option>
+        <option value="doc">📄 Giấy tờ</option>
+      </select>
+      <input id="galleryTitle" type="text" placeholder="Chú thích (tùy chọn)" maxlength="120" style="flex:1">
+      <select id="galleryMember"><option value="">— Không gắn thành viên —</option></select>
+    </div>
+    <div class="row-flex" style="margin-bottom:12px" id="galleryFilters">
+      <button class="btn ghost sm" data-gfilter="all">Tất cả</button>
+      <button class="btn ghost sm" data-gfilter="photo">🖼️ Ảnh</button>
+      <button class="btn ghost sm" data-gfilter="doc">📄 Giấy tờ</button>
+    </div>
+    <div id="galleryGrid" class="gallery-grid"></div>
+  </section>
+
+  <!-- QUỸ HỌ -->
+  <section id="view-fund" class="view">
+    <div class="events-head">
+      <h2>💰 Sổ quỹ dòng họ</h2>
+      <button class="btn primary" id="btnAddFund">＋ Thêm khoản thu/chi</button>
+    </div>
+    <p class="muted">Ghi chép công đức, quỹ khuyến học, thu chi chung — minh bạch cho cả họ.</p>
+    <div class="card-box">
+      <h3>🙏 QR ủng hộ công đức</h3>
+      <p class="muted-sm">Người thân quét mã để chuyển khoản. Mã QR hiện trên trang công khai của dòng họ.</p>
+      <div class="row-flex">
+        <input id="qrBank" placeholder="NH (VD: VCB)" maxlength="10" style="max-width:130px">
+        <input id="qrAccount" placeholder="Số tài khoản" maxlength="20" style="max-width:170px">
+        <input id="qrName" placeholder="Tên chủ TK" maxlength="40">
+        <button class="btn primary" id="btnSaveQR">Lưu</button>
+      </div>
+      <div id="qrPreview" style="margin-top:10px"></div>
+    </div>
+    <div id="fundSummary" class="stat-grid"></div>
+    <div class="row-flex" style="margin:10px 0">
+      <select id="fundFilter"><option value="">Mọi loại quỹ</option><option>Quỹ chung</option><option>Công đức</option><option>Khuyến học</option></select>
+    </div>
+    <div id="fundList" class="event-list"></div>
+  </section>
+
+  <!-- SAO LƯU -->
+  <section id="view-backup" class="view">
+    <h2>💾 Sao lưu &amp; Khôi phục</h2>
+    <div class="backup-grid">
+      <div class="card-box">
+        <h3>📤 Sao lưu dữ liệu</h3>
+        <p class="muted">Tải toàn bộ dữ liệu gia phả xuống máy dưới dạng tệp JSON. Hãy lưu ở nơi an toàn.</p>
+        <button class="btn primary" id="btnExport">⬇ Tải tệp sao lưu</button>
+      </div>
+      <div class="card-box">
+        <h3>📥 Khôi phục dữ liệu</h3>
+        <p class="muted">Chọn tệp sao lưu đã lưu trước đó để khôi phục. Dữ liệu hiện tại sẽ bị thay thế.</p>
+        <label class="btn ghost file-btn">📂 Chọn tệp sao lưu<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+      </div>
+      <div class="card-box">
+        <h3>📊 Nhập từ Excel/CSV</h3>
+        <p class="muted">Nhập hàng loạt từ tệp CSV (Excel → Lưu thành CSV). Cột: Họ tên, Giới tính, Ngày sinh, Ngày mất, Bố, Mẹ, Vợ/Chồng, SĐT, Địa chỉ, Nghề nghiệp, Ghi chú.</p>
+        <div class="row-flex">
+          <button class="btn ghost" id="btnCsvTemplate">📄 Tải file mẫu</button>
+          <label class="btn primary file-btn">📥 Chọn tệp CSV<input type="file" id="importCsv" accept=".csv,text/csv" hidden></label>
+        </div>
+      </div>
+      <div class="card-box">
+        <h3>📄 Nhập từ PDF</h3>
+        <p class="muted">Tải file PDF danh sách thành viên (gia phả giấy đã số hóa, file xuất từ Word/Excel) — app tự đọc họ tên, năm sinh/mất, đời, quan hệ; Sếp xem trước, chỉnh sửa rồi mới nhập vào cây.</p>
+        <div class="row-flex">
+          <label class="btn primary file-btn">📥 Chọn tệp PDF<input type="file" id="importPdf" accept=".pdf,application/pdf" hidden></label>
+          <span class="muted-sm" id="pdfImportStatus"></span>
+        </div>
+      </div>
+      <div class="card-box">
+        <h3>📖 Xuất sách gia phả (PDF) <span class="muted-sm">💎 Platinum</span></h3>
+        <p class="muted">Sách gia phả thiết kế theo mẫu nhà sách — chọn 1 trong 3 phong cách bìa, xuất PDF mang ra tiệm in thành sách.</p>
+        <div class="book-themes">
+          <label class="book-theme">
+            <input type="radio" name="bookTheme" value="classic" checked>
+            <span class="bt-preview bt-classic"><span class="bt-t">GIA PHẢ</span><span class="bt-c">DÒNG HỌ</span></span>
+            <span class="bt-name">🏮 Cổ Điển</span>
+            <span class="bt-desc">Bìa đỏ son, chữ vàng nhũ</span>
+          </label>
+          <label class="book-theme">
+            <input type="radio" name="bookTheme" value="royal">
+            <span class="bt-preview bt-royal"><span class="bt-t">GIA PHẢ</span><span class="bt-c">DÒNG HỌ</span></span>
+            <span class="bt-name">👑 Hoàng Gia</span>
+            <span class="bt-desc">Nền huyền đồng, chữ vàng kim</span>
+          </label>
+          <label class="book-theme">
+            <input type="radio" name="bookTheme" value="modern">
+            <span class="bt-preview bt-modern"><span class="bt-t">GIA PHẢ</span><span class="bt-c">DÒNG HỌ</span></span>
+            <span class="bt-name">✨ Hiện Đại</span>
+            <span class="bt-desc">Tối giản, thanh lịch</span>
+          </label>
+        </div>
+        <button class="btn primary" id="btnPrintBook">🖨 Tạo sách gia phả</button>
+      </div>
+      <div class="card-box">
+        <h3>🧬 Nhập/xuất GEDCOM</h3>
+        <p class="muted">Chuẩn quốc tế trao đổi dữ liệu gia phả (.ged) — chuyển từ phần mềm khác về, hoặc mang đi.</p>
+        <div class="row-flex">
+          <button class="btn ghost" id="btnGedExport">📤 Xuất GEDCOM</button>
+          <label class="btn primary file-btn">📥 Nhập GEDCOM<input type="file" id="importGed" accept=".ged,text/plain" hidden></label>
+        </div>
+      </div>
+      <div class="card-box">
+        <h3>🖨️ File in khổ lớn <span class="muted-sm">💎 Platinum</span></h3>
+        <p class="muted">Tải phả đồ độ phân giải cao để tự mang ra tiệm in khổ lớn treo tường — không qua trung gian.</p>
+        <div class="row-flex">
+          <button class="btn ghost" id="btnPrintFile">⬇ Tải file in (PNG nét cao)</button>
+          <button class="btn primary" id="btnPrint120">🏛️ Phả đồ 120 × 240 cm (treo nhà thờ họ)</button>
+        </div>
+        <p class="muted-sm">Bản 120×240: PNG đúng khổ 120×240cm, 150dpi, có khung viền + tiêu đề — mang ra tiệm in bạt/canvas là treo được ngay.</p>
+      </div>
+      <div class="card-box">
+        <h3>🕘 Nhật ký thay đổi — ai sửa gì</h3>
+        <p class="muted">Mọi lần thêm / sửa / xóa / gộp / duyệt đều ghi lại người thực hiện và thời gian.</p>
+        <div id="auditList" class="event-list"></div>
+      </div>
+      <div class="card-box">
+        <h3>🕘 Lịch sử chỉnh sửa</h3>
+        <p class="muted">Tự động lưu các bản chụp mỗi khi bạn sửa đổi (giữ 20 bản gần nhất). Sửa nhầm thì khôi phục lại.</p>
+        <div id="historyList" class="event-list"></div>
+      </div>
+      <div class="card-box">
+        <h3>📸 OCR sổ giấy cũ <span class="muted-sm">(beta)</span></h3>
+        <p class="muted">Chụp ảnh trang sổ gia phả giấy, app thử đọc chữ giúp bạn đối chiếu khi nhập liệu. Bản thử nghiệm — chữ viết tay độ chính xác thấp.</p>
+        <div class="row-flex">
+          <label class="btn primary file-btn">📷 Chọn ảnh<input type="file" id="ocrFile" accept="image/*" hidden></label>
+        </div>
+        <p class="muted-sm" id="ocrStatus"></p>
+        <textarea id="ocrResult" rows="6" style="width:100%;display:none" placeholder="Kết quả nhận diện sẽ hiện ở đây…"></textarea>
+      </div>
+      <div class="card-box">
+        <h3>🔄 Lấy dữ liệu từ web cũ</h3>
+        <p class="muted">Nếu trước đây bạn đã nhập liệu trên một tên miền khác của app, chọn tên miền đó để chuyển toàn bộ dữ liệu về đây. <b>Mẹo:</b> mở web mới khi chưa có dữ liệu, app sẽ tự động lấy về.</p>
+        <div class="row-flex">
+          <select id="migrateSource">
+            <option value="https://giapha-dientu.vercel.app">giapha-dientu.vercel.app</option>
+            <option value="https://giapha-dongho.vercel.app">giapha-dongho.vercel.app</option>
+            <option value="https://donghogiapha.vercel.app">donghogiapha.vercel.app</option>
+          </select>
+          <button class="btn primary" id="btnMigrate">📥 Lấy dữ liệu</button>
+        </div>
+      </div>
+      <div class="card-box">
+        <h3>🌳 Tên dòng họ</h3>
+        <p class="muted">Tên hiển thị trên đầu trang và khi xuất ảnh cây gia phả.</p>
+        <div class="row-flex">
+          <input id="clanNameInput" type="text" placeholder="VD: Dòng họ Nguyễn">
+          <button class="btn primary" id="btnSaveClan">Lưu</button>
+        </div>
+      </div>
+      <div class="card-box danger">
+        <h3>⚠️ Vùng nguy hiểm</h3>
+        <p class="muted">Xóa toàn bộ dữ liệu trên máy này. Hãy sao lưu trước khi xóa.</p>
+        <div class="row-flex">
+          <button class="btn ghost" id="btnLoadSample">🌱 Tải dữ liệu mẫu</button>
+          <button class="btn danger" id="btnWipe">🗑 Xóa toàn bộ</button>
+        </div>
+      </div>
+    </div>
+    <div class="privacy-note">
+      <b>🔒 Cam kết riêng tư:</b> dữ liệu gia phả mặc định chỉ lưu trong bộ nhớ của trình duyệt trên máy tính này
+      (<span id="storageInfo">…</span>). Chỉ khi bạn đăng nhập, dữ liệu mới được đồng bộ lên cloud theo tài khoản của bạn — không bán, không chia sẻ cho bên thứ ba.
+    </div>
+  </section>
+</main>
+
+<!-- MODAL THÀNH VIÊN -->
+<div id="memberModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="memberModalTitle">Thêm thành viên</h3><button class="x" data-close>✕</button></div>
+    <form id="memberForm">
+      <input type="hidden" id="f_id">
+      <div class="form-grid">
+        <label>Họ và tên *<input id="f_name" required maxlength="60" placeholder="VD: Nguyễn Văn An"></label>
+        <label>Tên tự / Hiệu<input id="f_nickname" maxlength="40" placeholder="VD: Nhân Bùi"></label>
+        <label>Giới tính<select id="f_gender"><option value="male">Nam</option><option value="female">Nữ</option></select></label>
+        <label class="check"><input type="checkbox" id="f_alive" checked> Còn sống</label>
+        <label>Ngày sinh <span class="muted-sm">(DD/MM/YYYY)</span><input id="f_dob" type="text" inputmode="numeric" placeholder="VD: 15/08/1990" maxlength="10" class="dmy"></label>
+        <label id="dodWrap" class="hidden">Ngày mất <span class="muted-sm">(DD/MM/YYYY)</span><input id="f_dod" type="text" inputmode="numeric" placeholder="VD: 02/12/2019" maxlength="10" class="dmy"></label>
+        <label>Điện thoại<input id="f_phone" maxlength="20" placeholder="VD: 0912345678"></label>
+        <label>Nghề nghiệp<input id="f_job" maxlength="60"></label>
+        <label>Chi nhánh<input id="f_branch" maxlength="40" placeholder="VD: Chi cả"></label>
+        <label>Địa chỉ<input id="f_address" maxlength="120"></label>
+        <label>Quê quán<input id="f_hometown" maxlength="120" placeholder="VD: Xã Đông Sơn, Thanh Hóa"></label>
+        <label>Nơi an táng <span class="muted-sm">(nếu đã mất)</span><input id="f_burial" maxlength="120" placeholder="VD: Khu mộ gia đình, làng Đông"></label>
+        <label>Bố<select id="f_father"><option value="">— Chưa rõ —</option></select></label>
+        <label>Mẹ<select id="f_mother"><option value="">— Chưa rõ —</option></select></label>
+        <label>Con thứ mấy <span class="muted-sm">(trong anh chị em — để trống app tự xếp)</span><input id="f_order" type="number" min="1" max="30" inputmode="numeric" placeholder="VD: 1 = con cả"></label>
+        <label class="span2">Ảnh đại diện <span class="muted-sm">(tùy chọn, lưu gọn trên máy)</span><input id="f_avatar" type="file" accept="image/*"></label>
+        <label class="span2">Ghi chú<textarea id="f_note" rows="2" maxlength="500"></textarea></label>
+        <label class="span2">📜 Tiểu sử &amp; sự nghiệp<textarea id="f_bio" rows="3" maxlength="2000" placeholder="Quá trình học tập, công tác, thành tích, đóng góp…"></textarea></label>
+        <label class="span2">▤ Căn cứ hồ sơ / nguồn đối chiếu<textarea id="f_source" rows="2" maxlength="1000" placeholder="VD: Gia phả chữ Hán đời 5; bia mộ tại…; lời kể của cụ…"></textarea></label>
+      </div>
+      <fieldset class="spouses-box">
+        <legend>💍 Vợ / Chồng <span class="muted-sm">(đánh dấu theo thứ tự hôn nhân — hỗ trợ tái hôn)</span></legend>
+        <div id="f_spouses" class="spouses-list"></div>
+      </fieldset>
+      <div id="dupWarn" class="dup-warn hidden"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn ghost" data-close>Hủy</button>
+        <button type="submit" class="btn primary">💾 Lưu thành viên</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL SỰ KIỆN -->
+<div id="eventModal" class="modal hidden">
+  <div class="modal-box small">
+    <div class="modal-head"><h3 id="eventModalTitle">Thêm sự kiện</h3><button class="x" data-close>✕</button></div>
+    <form id="eventForm">
+      <input type="hidden" id="e_id">
+      <div class="form-grid">
+        <label class="span2">Tên sự kiện *<input id="e_title" required maxlength="80" placeholder="VD: Giỗ Tổ, Họp mặt đầu xuân"></label>
+        <label>Lịch<select id="e_lunar"><option value="1">Âm lịch</option><option value="0">Dương lịch</option></select></label>
+        <label>Ngày<input id="e_day" type="number" min="1" max="30" value="1"></label>
+        <label>Tháng<input id="e_month" type="number" min="1" max="12" value="1"></label>
+        <label class="span2">Ghi chú<textarea id="e_note" rows="2" maxlength="300"></textarea></label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn ghost" data-close>Hủy</button>
+        <button type="submit" class="btn primary">💾 Lưu sự kiện</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL QUỸ HỌ -->
+<div id="fundModal" class="modal hidden">
+  <div class="modal-box small">
+    <div class="modal-head"><h3 id="fundModalTitle">Thêm khoản thu/chi</h3><button class="x" data-close>✕</button></div>
+    <form id="fundForm">
+      <input type="hidden" id="fd_id">
+      <div class="form-grid">
+        <label>Loại<select id="fd_kind"><option value="thu">💵 Thu</option><option value="chi">💸 Chi</option></select></label>
+        <label>Quỹ<select id="fd_fund"><option>Quỹ chung</option><option>Công đức</option><option>Khuyến học</option></select></label>
+        <label>Số tiền (đ) *<input id="fd_amount" type="number" min="1" required placeholder="VD: 500000"></label>
+        <label>Ngày<input id="fd_date" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" class="dmy"></label>
+        <label class="span2">Người nộp/nhận<input id="fd_person" maxlength="60" placeholder="VD: Nguyễn Văn An"></label>
+        <label class="span2">Nội dung<textarea id="fd_note" rows="2" maxlength="300" placeholder="VD: Công đức tu sửa nhà thờ họ"></textarea></label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn ghost" data-close>Hủy</button>
+        <button type="submit" class="btn primary">💾 Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL QR -->
+<div id="qrModal" class="modal hidden">
+  <div class="modal-box small" style="text-align:center">
+    <div class="modal-head"><h3 id="qrTitle">Mã QR</h3><button class="x" data-close>✕</button></div>
+    <div id="qrBox" style="display:flex;justify-content:center;padding:12px"></div>
+    <p class="muted-sm" id="qrNote"></p>
+    <div class="modal-foot"><button class="btn ghost" data-close>Đóng</button></div>
+  </div>
+</div>
+
+<!-- MODAL NÂNG CẤP GÓI -->
+<div id="upgradeModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="upgTitle">Nâng cấp gói</h3><button class="x" data-close>✕</button></div>
+    <p class="muted-sm" id="upgCur"></p>
+    <div id="upgTable" class="upg-grid"></div>
+    <div id="upgPay" class="hidden" style="margin-top:12px"></div>
+    <div class="modal-foot"><button class="btn ghost" data-close>Đóng</button></div>
+  </div>
+</div>
+
+<!-- MODAL TÀI KHOẢN -->
+<div id="accountModal" class="modal hidden">
+  <div class="modal-box small">
+    <div class="modal-head"><h3>👤 Tài khoản</h3><button class="x" data-close id="acClose">✕</button></div>
+    <p class="muted-sm" id="accountGateNote" hidden>⏳ Đang kiểm tra đăng nhập…</p>
+    <div id="accountStatus"></div>
+    <div id="acLoginBox">
+    <button type="button" class="btn google-btn" id="acGoogle"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Đăng nhập bằng Google</button>
+    <div class="google-sep">hoặc đăng nhập bằng email</div>
+    <form id="accountForm">
+      <div class="form-grid">
+        <label class="span2">Email<input id="ac_email" type="email" required maxlength="80" placeholder="email@example.com" autocomplete="username"></label>
+        <label class="span2">Mật khẩu<input id="ac_pass" type="password" required minlength="6" placeholder="Tối thiểu 6 ký tự" autocomplete="current-password"></label>
+      </div>
+      <p class="muted-sm">Đăng nhập để dữ liệu gia phả lưu theo tài khoản — mở ở điện thoại hay máy tính đều thấy giống nhau.</p>
+      <div class="modal-foot">
+        <button type="button" class="linklike" id="acForgot" title="Gửi email đặt lại mật khẩu">Quên mật khẩu?</button>
+        <span style="flex:1"></span>
+        <button type="button" class="btn ghost" id="acRegister">Đăng ký</button>
+        <button type="submit" class="btn primary">Đăng nhập</button>
+      </div>
+      <p class="muted-sm" id="accountMsg"></p>
+    </form>
+    </div>
+    <div id="acUserBox" hidden>
+      <button type="button" class="btn ghost ac-logout" id="acLogout">Đăng xuất</button>
+    </div>
+    <div class="coffee-entry">
+      <button type="button" class="btn ghost" id="coffeeBtn">☕ Mời cà phê</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MỜI CÀ PHÊ -->
+<div id="coffeeModal" class="modal hidden">
+  <div class="modal-box small coffee-box">
+    <button class="x coffee-x" data-close aria-label="Đóng">✕</button>
+    <div class="coffee-icon">☕</div>
+    <h3 class="coffee-title">Mời Hoàng một ly cà phê</h3>
+    <p><b>Gia Phả</b> là món quà <b>miễn phí</b> mình dành cho các gia đình Việt — mong mỗi dòng họ đều giữ được cội nguồn của mình.</p>
+    <p>Nếu thấy app hữu ích, mời mình một ly cà phê nhé — đó là động lực để mình tiếp tục cập nhật tính năng mới. Cảm ơn bạn rất nhiều! 💛</p>
+    <div class="coffee-amounts">
+      <button class="btn ghost sm coffee-amt active" data-amount="20000">☕ 20k</button>
+      <button class="btn ghost sm coffee-amt" data-amount="50000">☕☕ 50k</button>
+      <button class="btn ghost sm coffee-amt" data-amount="100000">☕☕☕ 100k</button>
+      <button class="btn ghost sm coffee-amt" data-amount="">Tùy ý</button>
+    </div>
+    <div class="coffee-qr">
+      <img id="coffeeQrImg" src="https://img.vietqr.io/image/VIB-973512520-compact2.jpg?amount=20000&amp;addInfo=CAFE%20GIA%20PHA&amp;accountName=VU%20LE%20HOANG" alt="Mã QR VietQR ủng hộ">
+      <p class="muted-sm">VIB · VŨ LÊ HOÀNG · 973512520</p>
+    </div>
+    <p class="muted-sm coffee-upsell">💡 <b>Muốn có app riêng cho mình?</b><br>Mình nhận thiết kế &amp; lập trình website/app theo yêu cầu.</p>
+    <a class="btn primary coffee-zalo" href="https://zalo.me/0973512520" target="_blank" rel="noopener">💬 Inbox Zalo: 0973.512.520</a>
+  </div>
+</div>
+
+<!-- MODAL TRANG CÔNG KHAI -->
+<div id="publicModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head"><h3>🌐 Trang công khai</h3><button class="x" data-close>✕</button></div>
+    <div id="publicBody"></div>
+  </div>
+</div>
+
+<!-- MODAL XÉT DUYỆT GHÉP CÂY -->
+<div id="mergeModal" class="modal hidden">
+  <div class="modal-box large">
+    <div class="modal-head"><h3>🔀 Xét duyệt ghép cây</h3><button class="x" data-close>✕</button></div>
+    <div id="mergeBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/lunar.js"></script>
+<script src="js/store.js"></script>
+<script src="js/kinship.js"></script>
+<script src="js/gallery.js"></script>
+<script src="js/qrcode.min.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/clan.js"></script>
+<script src="js/tree.js"></script>
+<script src="js/sample.js"></script>
+<script src="js/gedcom.js"></script>
+<script src="js/pdfimport.js"></script>
+<script src="js/vankhan.js"></script>
+<script src="js/app.js"></script>
+<script src="js/app2.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+<script src="js/chatbot.js"></script>
+<footer class="app-footer">© 2026 Vũ Lê Hoàng · Bản quyền đã được đăng ký — nghiêm cấm sao chép dưới mọi hình thức · <a href="privacy.html">Chính sách bảo mật</a> · <a href="terms.html">Điều khoản sử dụng</a></footer>
+</body>
+</html>

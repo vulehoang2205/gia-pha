@@ -1,0 +1,27 @@
+{
+  "background_color": "#fdfcf7",
+  "description": "Sổ gia phả điện tử: cây phả trực quan, nhắc ngày giỗ âm lịch, đồng bộ cloud theo tài khoản, ghép dòng họ chung.",
+  "display": "standalone",
+  "icons": [
+    {
+      "sizes": "192x192",
+      "src": "icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icons/maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "name": "Gia Phả — Sổ phả điện tử offline",
+  "short_name": "Gia Phả",
+  "start_url": "app.html",
+  "theme_color": "#20302a"
+}

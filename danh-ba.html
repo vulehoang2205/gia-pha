@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Danh bạ dòng họ — Gia Phả</title>
+<meta name="description" content="Tìm dòng họ của bạn trong danh bạ các dòng họ công khai — xem cây phả và xin tham gia.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#20302a">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/chatbot.css">
+<style>
+.dir-hero{background:linear-gradient(180deg,#24382f,#1b2a23);color:var(--paper);padding:34px 0 26px;border-bottom:3px solid var(--gold)}
+.dir-hero h1{margin:0;font-size:30px;color:#fff}
+.dir-hero .sub{color:#cbbf9f;font-size:14px;margin-top:8px;max-width:640px;line-height:1.6}
+.dir-tools{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 6px}
+.dir-tools input,.dir-tools select{padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff;min-width:0}
+.dir-tools input{flex:2;min-width:200px}
+.dir-tools select{flex:1;min-width:160px}
+.dir-count{font-size:13px;color:var(--ink-soft);margin:10px 0 0}
+.dir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin:16px 0 50px}
+.dir-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(46,36,24,.06);display:flex;flex-direction:column;gap:8px}
+.dir-card h3{margin:0;font-size:18px}
+.dir-card .prov{font-size:13px;color:var(--ink-soft)}
+.dir-card .meta{font-size:13px;color:var(--ink-soft)}
+.dir-card .row{display:flex;gap:8px;margin-top:6px}
+.dir-empty{text-align:center;padding:50px 20px;color:var(--ink-soft)}
+.dir-note{font-size:13px;color:var(--ink-soft);margin:0 0 40px;line-height:1.7;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:14px 18px}
+@media(max-width:640px){.dir-hero h1{font-size:24px}.site-topbar .brand-sub{display:none}}
+</style>
+</head>
+<body>
+<header class="site-topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">🏛️</span>
+    <span><span class="brand-title">Gia Phả</span><br><span class="brand-sub">Sổ gia phả điện tử · lưu giữ cội nguồn</span></span>
+  </a>
+  <nav>
+    <a class="btn sm on-dark" href="/">🏠 Trang chủ</a>
+    <a class="btn sm on-dark" href="app.html">📱 Mở app</a>
+  </nav>
+</header>
+
+<section class="dir-hero">
+  <div class="wrap">
+    <h1>📇 Danh bạ dòng họ</h1>
+    <div class="sub">Tìm dòng họ của bạn trong danh sách các dòng họ đã công khai. Chỉ những dòng họ tự nguyện bật công khai <b>và</b> cho phép lên danh bạ mới xuất hiện ở đây.</div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="dir-tools">
+    <input id="q" type="search" placeholder="🔍 Tìm theo tên dòng họ… (không cần dấu)" autocomplete="off">
+    <select id="prov"><option value="">📍 Tất cả tỉnh/thành</option></select>
+  </div>
+  <p class="dir-count" id="count">Đang tải…</p>
+  <div class="dir-grid" id="grid"></div>
+  <p class="dir-note">🔒 <b>Riêng tư:</b> danh bạ chỉ liệt kê dòng họ đã công khai. Dòng họ của bạn chưa có ở đây? Mở app → tab <b>🏛️ Dòng họ</b> → bật <b>Công khai</b> và tick <b>📇 Hiện trong Danh bạ dòng họ</b>.</p>
+</div>
+
+<footer class="site-footer"><span class="fbrand">🏛️ Gia Phả</span> — lưu giữ cội nguồn dòng họ Việt · Dữ liệu của bạn thuộc về bạn</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/clan.js"></script>
+<script>
+(function () {
+  'use strict';
+  var grid = document.getElementById('grid'),
+      q = document.getElementById('q'),
+      prov = document.getElementById('prov'),
+      count = document.getElementById('count'),
+      all = [];
+
+  function norm(s) {
+    return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function render() {
+    var nq = norm(q.value.trim()), pv = prov.value;
+    var list = all.filter(function (c) {
+      if (pv && c.province !== pv) return false;
+      if (nq && norm(c.name).indexOf(nq) < 0) return false;
+      return true;
+    });
+    count.textContent = list.length ? ('Tìm thấy ' + list.length + ' dòng họ') : 'Không tìm thấy dòng họ phù hợp.';
+    if (!list.length) {
+      grid.innerHTML = '<div class="dir-empty">😌 Chưa có dòng họ nào khớp.<br>Thử từ khóa khác hoặc chọn tỉnh/thành khác.</div>';
+      return;
+    }
+    grid.innerHTML = list.map(function (c) {
+      return '<div class="dir-card"><h3>🏛️ ' + esc(c.name) + '</h3>' +
+        (c.province ? '<div class="prov">📍 ' + esc(c.province) + '</div>' : '') +
+        '<div class="meta">👥 ' + (c.memberCount || 0) + ' thành viên</div>' +
+        '<div class="row"><a class="btn sm" href="xem-ho.html?h=' + encodeURIComponent(c.slug) + '">👁️ Xem phả</a>' +
+        '<a class="btn sm primary" href="app.html">🤝 Xin tham gia</a></div></div>';
+    }).join('');
+  }
+  q.addEventListener('input', render);
+  prov.addEventListener('change', render);
+
+  try {
+    if (window.GIAPHA_FIREBASE_CONFIG && !firebase.apps.length) firebase.initializeApp(window.GIAPHA_FIREBASE_CONFIG);
+    if (window.Clan && Clan.init()) {
+      Clan.listDirectory().then(function (list) {
+        all = list;
+        var provs = {};
+        list.forEach(function (c) { if (c.province) provs[c.province] = 1; });
+        Object.keys(provs).sort(function (a, b) { return a.localeCompare(b, 'vi'); }).forEach(function (p) {
+          var o = document.createElement('option'); o.value = p; o.textContent = p; prov.appendChild(o);
+        });
+        render();
+      }).catch(function () {
+        count.textContent = '❌ Không tải được danh bạ. Thử tải lại trang.';
+      });
+    } else {
+      count.textContent = '❌ Chưa cấu hình Firebase.';
+    }
+  } catch (e) {
+    count.textContent = '❌ Không tải được danh bạ. Thử tải lại trang.';
+  }
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+<script src="js/chatbot.js"></script>
+</body>
+</html>

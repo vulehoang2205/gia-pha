@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gia Phả — Sổ gia phả điện tử: cây phả, lịch âm &amp; văn khấn 3 miền</title>
+<meta name="description" content="Gia Phả — sổ gia phả điện tử: cây phả trực quan, nhắc ngày giỗ âm lịch, lịch âm – dương và kho văn khấn 3 miền, đồng bộ cloud theo tài khoản, ghép nhiều chi thành một dòng họ chung.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gia Phả — Sổ gia phả điện tử, lưu giữ cội nguồn dòng họ">
+<meta property="og:description" content="Cây phả trực quan, nhắc ngày giỗ âm lịch, lịch âm – dương và kho văn khấn 3 miền. Miễn phí toàn bộ tính năng.">
+<meta property="og:image" content="https://giaphadongho.io.vn/img/hero-family.jpg">
+<meta property="og:url" content="https://giaphadongho.io.vn/">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#013327">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/chatbot.css">
+<style>
+/* riêng của landing */
+.hero-band{background:linear-gradient(160deg,#013327 0%,#123528 55%,#20302a 100%);color:#f3ecda;border-bottom:3px solid var(--gold)}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1.3fr;gap:44px;align-items:center;padding:64px 20px 58px}
+.hero-eyebrow{color:var(--gold-soft);font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.hero-band h1{font-size:48px;line-height:1.2;margin:.35em 0 .4em;color:#fdf8ea}
+.hero-band h1 .accent{color:var(--gold-soft)}
+.hero-band p.lead{font-size:17px;color:#d8cdb2;max-width:560px;line-height:1.75;margin:0 0 24px}
+.hero-band .cta-row{display:flex;gap:12px;flex-wrap:wrap}
+.hero-trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:13px;color:#cbbf9f}
+.hero-trust span::before{content:'✓ ';color:var(--gold-soft);font-weight:700}
+.welcome-bar{display:none;margin:0;max-width:640px;background:rgba(255,253,247,.12);border:1px solid var(--gold);border-radius:12px;padding:12px 16px;color:#fdf8ea}
+.shot{background:#fffdf7;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.shot .browser-bar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#f3ecda;border-bottom:1px solid var(--line)}
+.shot .browser-bar i{width:10px;height:10px;border-radius:50%;background:#d9cba8;display:block}
+.shot .browser-bar i:first-child{background:#a63a2b}.shot .browser-bar i:nth-child(2){background:#c19a3d}.shot .browser-bar i:nth-child(3){background:#1d6b3c}
+.shot .browser-bar span{font-size:12px;color:var(--ink-soft);margin-left:8px}
+.shot img{display:block;width:100%;height:auto}
+.shot-cap{font-size:13px;color:var(--ink-soft);text-align:center;padding:10px 12px;background:#fffdf7;border-top:1px solid var(--line)}
+.stats-band{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:34px 0 10px}
+.stat{text-align:center;padding:18px 10px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.stat b{display:block;font-family:'Playfair Display',serif;font-size:32px;color:var(--seal);line-height:1.1}
+.stat span{font-size:13px;color:var(--ink-soft)}
+.sec-title{text-align:center;font-size:28px;margin:8px 0 4px}
+.sec-sub{text-align:center;color:var(--ink-soft);font-size:14px;margin:0 0 6px}
+.showcase{padding:26px 0 10px}
+.show-row{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;padding:28px 0}
+.show-row.flip .show-img{order:2}
+.show-img .shot{box-shadow:0 12px 32px rgba(46,36,24,.16)}
+.show-text h3{font-size:24px;margin:.2em 0 .4em}
+.show-text p{font-size:15px;color:var(--ink-soft);line-height:1.75;margin:0 0 12px}
+.show-text ul{margin:0;padding:0;list-style:none}
+.show-text li{font-size:14px;line-height:1.7;padding-left:22px;position:relative;margin-bottom:6px}
+.show-text li::before{content:'✓';position:absolute;left:0;color:var(--ok);font-weight:700}
+.badge-new{display:inline-block;background:var(--seal);color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;padding:3px 8px;border-radius:20px;vertical-align:middle;margin-left:8px}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:30px 0 40px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;transition:transform .15s, box-shadow .15s}
+.feat:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(46,36,24,.10)}
+.feat .ic{font-size:32px}
+.feat h3{margin:.4em 0 .3em;font-size:17px}
+.feat p{font-size:14px;color:var(--ink-soft);margin:0;line-height:1.65}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:24px 0 48px}
+.step{text-align:center;padding:16px;border:1px dashed var(--line);border-radius:14px;background:var(--card)}
+.step .n{display:inline-block;width:40px;height:40px;line-height:40px;border-radius:50%;background:var(--seal);color:#fff;font-weight:700;font-size:18px}
+.step h3{margin:.5em 0 .2em}
+.step p{font-size:14px;color:var(--ink-soft);margin:0}
+.auth-sec{padding:6px 0 64px}
+.auth-card{max-width:440px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 8px 30px rgba(46,36,24,.08)}
+.auth-tabs{display:flex;gap:8px;margin-bottom:16px}
+.auth-tabs button{flex:1;padding:10px;border:1px solid var(--line);background:transparent;border-radius:10px;cursor:pointer;font-size:15px;font-family:inherit;color:var(--ink)}
+.auth-tabs button.active{background:var(--pine);color:#fff;border-color:var(--pine)}
+.auth-card .btn{width:100%;margin-top:16px}
+.linklike{background:none;border:none;color:var(--pine2);text-decoration:underline;cursor:pointer;font-size:13px;padding:8px 0;font-family:inherit}
+.msg{font-size:13px;min-height:20px;margin-top:10px;color:var(--ink-soft)}
+.msg.err{color:var(--seal)}.msg.ok{color:var(--ok)}
+.google-btn{width:100%;background:#fff;border:1px solid #dadce0;color:#3c4043;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 18px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.google-btn:hover{background:#f8f9fa}
+.google-sep{display:flex;align-items:center;gap:10px;color:var(--ink-soft);font-size:13px;margin:16px 0;text-align:center}
+.google-sep::before,.google-sep::after{content:'';flex:1;border-top:1px solid var(--line)}
+.alt{text-align:center;margin-top:12px;font-size:13px;color:var(--ink-soft)}
+.cta-band{background:linear-gradient(160deg,#013327,#20302a);border:1px solid var(--gold);border-radius:18px;text-align:center;padding:44px 24px;margin:0 0 64px;color:#f3ecda}
+.cta-band h2{color:#fdf8ea;font-size:30px;margin:.1em 0 .3em}
+.cta-band p{color:#d8cdb2;margin:0 0 22px}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:28px;padding:44px 20px}.hero-band h1{font-size:36px}.stats-band{grid-template-columns:1fr 1fr}.show-row{grid-template-columns:1fr;gap:18px}.show-row.flip .show-img{order:0}}
+@media(max-width:720px){.feats,.steps{grid-template-columns:1fr 1fr}.site-topbar nav a.hide-m{display:none}.site-topbar .brand-sub{display:none}.site-topbar{padding:10px 14px; gap:10px}}
+/* Modal Mời cà phê */
+.coffee-bg{position:fixed;inset:0;background:rgba(30,25,18,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px}
+.coffee-bg.hidden{display:none}
+.coffee-box{background:#fdfcf7;border:2px solid var(--gold);border-radius:16px;max-width:430px;width:100%;padding:28px 24px;text-align:center;position:relative;max-height:92vh;overflow:auto}
+.coffee-x{position:absolute;top:8px;right:12px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--ink-soft)}
+.coffee-qr{background:#fff;border:1px solid var(--gold-soft);border-radius:12px;padding:12px;margin:14px auto 4px;max-width:260px}
+.coffee-qr img{width:100%;display:block}
+@media(max-width:480px){.feats,.steps{grid-template-columns:1fr}.stats-band{grid-template-columns:1fr 1fr}}
+
+.today-cal{margin:38px 0 8px}
+.tc-wrap{max-width:720px;margin:0 auto}
+.tc-sheet{background:#fffdf4;border:1px solid #c19a3d;border-radius:18px;overflow:hidden;box-shadow:0 12px 32px rgba(46,36,24,.14)}
+.tc-topbar{display:flex;justify-content:space-between;gap:10px;background:linear-gradient(90deg,#5d1f16,#7e2a1f);color:#e8d5a3;padding:9px 16px;font-size:14px;font-weight:700}
+.tc-art{position:relative;background:url("img/hero-family.jpg") center 30%/cover no-repeat;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 12px 20px}
+.tc-art:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,248,231,.55),rgba(255,248,231,.25) 45%,rgba(255,248,231,.75))}
+.tc-art>*{position:relative;z-index:1}
+.tc-pill-month{position:absolute;top:14px;left:14px;background:rgba(255,253,247,.92);border:1px solid #d9cba8;border-radius:999px;padding:5px 14px;font-weight:700;color:#7e2a1f;font-size:14px;cursor:pointer}
+.tc-pill-month input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.tc-pill-cc{position:absolute;top:14px;right:14px;background:#7e2a1f;border:1px solid #c19a3d;color:#fff8e7;border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px}
+.tc-navbtn{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:52px;border-radius:12px;border:1px solid #d9cba8;background:rgba(255,253,247,.9);color:#7e2a1f;font-size:26px;cursor:pointer;line-height:1}
+.tc-navbtn:hover{background:#fff}
+#tcPrev{left:12px}#tcNext{right:12px}
+.tc-daynum{font-family:"Playfair Display",serif;font-size:128px;line-height:.95;font-weight:800;color:#c0271b;text-shadow:0 2px 0 #fff8e7,0 5px 18px rgba(255,248,231,.9)}
+.tc-wd-pill{background:#c0271b;color:#fff;border-radius:999px;padding:5px 26px;font-weight:800;letter-spacing:.18em;font-size:16px;margin-top:-8px;box-shadow:0 4px 12px rgba(192,39,27,.35)}
+.tc-quote{text-align:center;padding:16px 24px 4px;font-family:"Playfair Display",serif;font-style:italic;font-size:17.5px;color:#4a3a26}
+.tc-quote small{display:block;font-style:normal;font-family:inherit;color:#a63a2b;font-weight:700;margin-top:5px;font-size:13.5px}
+.tc-3col{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:14px;border-top:1px solid #e8d5a3;background:linear-gradient(180deg,#fffdf4,#f7ecd2)}
+.tc-col{text-align:center;padding:16px 8px 18px}
+.tc-col+.tc-col{border-left:1px solid #e8d5a3}
+.tc-col .lb{color:#a63a2b;font-weight:800;letter-spacing:.16em;font-size:13px}
+.tc-col .big{font-family:"Playfair Display",serif;font-size:42px;font-weight:800;line-height:1.15;color:#2e2418}
+.tc-col .big.red{color:#c0271b}
+.tc-col .sub{font-size:14.5px;color:#4a3a26;margin-top:2px}
+.tc-seal{display:inline-block;margin-top:8px;border:2px solid #c0271b;color:#c0271b;border-radius:6px;padding:2px 12px;font-weight:800;letter-spacing:.14em;font-size:13px;transform:rotate(-2deg)}
+.tc-seal.bad{border-color:#8a7a63;color:#8a7a63}
+.tc-card2{background:#fffdf7;border:1px solid #e0d0a8;border-radius:16px;padding:18px 20px;margin-top:16px;box-shadow:0 6px 20px rgba(46,36,24,.08)}
+.tc-card2 h3{margin:0 0 12px;color:#7e2a1f;font-family:"Playfair Display",serif;font-size:20px}
+.tc-hour-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:560px){.tc-hour-grid{grid-template-columns:repeat(2,1fr)}.tc-daynum{font-size:96px}}
+.tc-hour{background:linear-gradient(180deg,#fdf6e0,#f7ecd2);border:1px solid #e8d5a3;border-radius:12px;text-align:center;padding:10px 6px}
+.tc-hour b{color:#7e2a1f;font-size:16.5px}
+.tc-hour span{display:block;font-size:14px;color:#4a3a26;margin-top:2px}
+.tc-month-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tc-month-head b{color:#7e2a1f;font-family:"Playfair Display",serif;font-size:19px}
+.tc-mnav{border:1px solid #d9cba8;background:#fffdf7;border-radius:10px;width:38px;height:38px;font-size:20px;color:#7e2a1f;cursor:pointer}
+.tc-today-btn{background:#7e2a1f;color:#fff8e7;border:none;border-radius:999px;padding:7px 20px;font-weight:700;cursor:pointer;font:inherit}
+.tc-mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.tc-mgrid .dow{font-weight:800;color:#8a7a63;font-size:13px;padding:4px 0}
+.tc-mgrid .dow.sun{color:#c0271b}
+.tc-cell{border:1px solid transparent;border-radius:10px;padding:6px 0 5px;cursor:pointer;background:none;font:inherit;width:100%}
+.tc-cell:hover{background:#faf3df}
+.tc-cell .s{display:block;font-weight:700;font-size:16px;color:#2e2418}
+.tc-cell .l{display:block;font-size:12px;color:#8a7a63}
+.tc-cell .l.sp{color:#c0271b;font-weight:700}
+.tc-cell.today .s{background:#c0271b;color:#fff;border-radius:999px;width:30px;height:30px;line-height:30px;margin:0 auto}
+.tc-cell.sel{border-color:#c0271b;background:#fdf1ec}
+.tc-dots{display:flex;gap:3px;justify-content:center;margin-top:2px;min-height:6px}
+.tc-cell .hd{display:block;width:6px;height:6px;border-radius:50%;background:#2e7d32}
+.tc-cell .hd.hol{background:#c0271b}
+
+.tc-art.special:before{background:linear-gradient(180deg,var(--tc-tint,rgba(255,248,231,.55)),rgba(255,248,231,.2) 45%,rgba(255,248,231,.8))}
+.tc-art-emoji{position:absolute;right:18px;bottom:8px;font-size:92px;opacity:.9;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25));z-index:1}
+.tc-holiday{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:linear-gradient(90deg,#7e2a1f,#a63a2b);border:1px solid #c19a3d;color:#fff8e7;border-radius:999px;padding:6px 22px;font-weight:800;font-size:15.5px;white-space:nowrap;box-shadow:0 6px 16px rgba(93,31,22,.4);z-index:2}
+.tc-up-row{display:flex;align-items:center;gap:14px;padding:11px 2px;border-bottom:1px solid #f0e4c4}
+.tc-up-row:last-child{border-bottom:none}
+.tc-up-emoji{font-size:30px}
+.tc-up-main{flex:1}
+.tc-up-main small{display:block;color:#6b5d45;margin-top:2px}
+.tc-off{background:#c0271b;color:#fff;border-radius:999px;padding:1px 10px;font-size:11.5px;font-weight:800;letter-spacing:.06em;vertical-align:2px}
+.tc-up-days{font-weight:800;color:#7e2a1f;white-space:nowrap}
+.tc-note{text-align:center;color:#6b5d45;margin:18px 0 2px;font-size:15px}
+</style>
+</head>
+<body>
+<header class="site-topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">🏛️</span>
+    <span><span class="brand-title">Gia Phả</span><br><span class="brand-sub">Sổ gia phả điện tử · lưu giữ cội nguồn</span></span>
+  </a>
+  <nav>
+    <a href="#lich-hom-nay">📅 Lịch hôm nay</a>
+    <a class="hide-m" href="#tinh-nang">Tính năng</a>
+    <a class="hide-m" href="#lich-vankhan">Lịch &amp; Văn khấn</a>
+    <a class="hide-m" href="#cach-dung">Cách dùng</a>
+    <a class="btn sm primary" href="#tai-khoan">Đăng nhập</a>
+  </nav>
+</header>
+
+<section class="hero-band">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="hero-eyebrow">Sổ gia phả điện tử · Miễn phí</span>
+      <h1>Lưu giữ <span class="accent">cội nguồn</span><br>dòng họ Việt</h1>
+      <p class="lead">Cây phả trực quan, nhắc ngày giỗ âm lịch, lịch âm – dương và kho văn khấn 3 miền — mở ở điện thoại hay máy tính đều thấy giống nhau. Nhiều chi, nhiều nơi cùng ghép thành một dòng họ chung.</p>
+      <div class="welcome-bar" id="welcomeBar">👋 Xin chào</div>
+      <div class="cta-row" id="ctaRow" style="margin-top:18px">
+        <a class="btn primary big" href="#tai-khoan">Đăng ký miễn phí</a>
+        <button class="btn big on-dark" id="coffeeBtn">☕ Mời tôi 1 ly cafe</button>
+      </div>
+      <div class="hero-trust"><span>Miễn phí toàn bộ tính năng</span><span>Không cần cài đặt</span><span>Dùng trên mọi thiết bị</span></div>
+    </div>
+    <div class="shot">
+      <img src="img/hero-family.jpg" alt="Gia đình Việt 3 thế hệ sum họp — ông bà, cha mẹ và con cháu" width="1100" height="733">
+      <div class="shot-cap">Ba thế hệ một nhà — cội nguồn trong từng nụ cười</div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <section class="stats-band" aria-label="Điểm nổi bật">
+    <div class="stat"><b>26 bài</b><span>văn khấn việc họ</span></div>
+    <div class="stat"><b>3 miền</b><span>Bắc – Trung – Nam</span></div>
+    <div class="stat"><b>120 ngày</b><span>đếm ngược ngày trọng đại</span></div>
+    <div class="stat"><b>100%</b><span>miễn phí toàn bộ tính năng</span></div>
+  </section>
+
+
+  <section class="today-cal" id="lich-hom-nay" aria-label="Lịch hôm nay">
+    <h2 class="sec-title">📅 Lịch hôm nay</h2>
+    <p class="sec-sub">Tờ lịch việc họ — âm dương, can chi, giờ hoàng đạo tra nhanh ngay tại trang chủ</p>
+    <div class="tc-wrap">
+      <div class="tc-sheet" id="tcSheet"></div>
+      <div class="tc-card2" id="tcHours"></div>
+      <div class="tc-card2" id="tcMonth"></div>
+      <div class="tc-card2" id="tcUpcoming"></div>
+      <p class="tc-note">Muốn xem ngày đẹp cho giỗ Tổ, động thổ, cưới hỏi… và văn khấn tự điền sớ? <a href="#tai-khoan">Đăng ký miễn phí</a> vào tab Lịch &amp; Văn khấn trong app.</p>
+    </div>
+  </section>
+
+  <section class="showcase" id="tinh-nang">
+    <h2 class="sec-title">Nhìn là thấy cả dòng họ</h2>
+    <p class="sec-sub">Khoảnh khắc gia đình Việt — cây gia phả chụp thật từ app</p>
+
+    <div class="show-row">
+      <div class="show-img">
+        <div class="shot">
+          <img src="img/hero-tree.jpg" alt="Cây gia phả 4 đời trong app Gia Phả" width="1100" height="733" loading="lazy">
+          <div class="shot-cap">Cây gia phả — đời tự tính theo quan hệ cha – con</div>
+        </div>
+      </div>
+      <div class="show-text">
+        <h3>🌳 Cây gia phả trực quan</h3>
+        <p>Toàn bộ dòng họ hiện ra trong một sơ đồ cây — ai là con ai, đời thứ mấy, nhìn một cái là biết.</p>
+        <ul>
+          <li>Kéo, thu phóng, thu gọn từng nhánh</li>
+          <li>Đời tự tính theo quan hệ cha – con</li>
+          <li>Xuất ảnh PNG mang đi in thành sách</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="show-row flip" id="lich-vankhan">
+      <div class="show-img">
+        <div class="shot">
+          <img src="img/lich-viec-ho.jpg" alt="Tab Lịch &amp; Văn khấn trong app Gia Phả: đếm ngược giỗ, lịch tháng chấm ngày hoàng đạo" width="1100" height="733" loading="lazy">
+          <div class="shot-cap">Lịch việc họ — ngày hoàng đạo chấm xanh, đếm ngược giỗ và Tiên Thường</div>
+        </div>
+      </div>
+      <div class="show-text">
+        <h3>📅 Lịch việc họ &amp; Văn khấn<span class="badge-new">MỚI</span></h3>
+        <p>Lịch vạn niên đầy đủ ngay trong app: xem ngày đẹp cho việc họ, văn khấn tự điền sớ từ dữ liệu gia phả.</p>
+        <ul>
+          <li>🌟 Xem ngày đẹp giỗ Tổ, động thổ, khánh thành, cưới hỏi… kèm giờ hoàng đạo, xét xung tuổi trưởng họ</li>
+          <li>Can chi ngày/tháng/năm, tiết khí, ngày hoàng đạo – hắc đạo chấm xanh trên lịch</li>
+          <li>📜 Văn khấn 14 loại, 26 bài: Tiên Thường, giỗ Tổ, Tết, tiết lễ, động thổ, cưới hỏi, mừng thọ</li>
+          <li>✍️ Tự điền sớ từ cây gia phả, chữ to tự cuộn khi khấn, in A4</li>
+          <li>⏳ Đếm ngược ngày giỗ, nhắc cáo giỗ Tiên Thường trước 1 ngày</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="show-row">
+      <div class="show-img">
+        <div class="shot">
+          <img src="img/tong-quan.jpg" alt="Ông kể chuyện cho cháu nghe về cây gia phả trên máy tính bảng" width="1100" height="733" loading="lazy">
+          <div class="shot-cap">Ông kể, cháu nghe — cội nguồn truyền từ đời này sang đời khác</div>
+        </div>
+      </div>
+      <div class="show-text">
+        <h3>📊 Tổng quan dòng họ</h3>
+        <p>Mở app lên là thấy ngay: dòng họ có bao nhiêu người, bao nhiêu đời, ngày giỗ nào sắp tới.</p>
+        <ul>
+          <li>Thống kê thành viên theo đời, giới, chi nhánh</li>
+          <li>Ngày giỗ trong 30 ngày tới, không sót một ai</li>
+          <li>Thành viên mới thêm gần đây</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec-title">Tính năng</h2>
+    <p class="sec-sub">Mọi thứ cần để gìn giữ một dòng họ — trong một ứng dụng duy nhất</p>
+    <div class="feats">
+      <div class="feat"><div class="ic">🌳</div><h3>Cây gia phả trực quan</h3><p>Kéo, thu phóng, thu gọn từng nhánh, xuất ảnh PNG. Đời tự tính theo quan hệ cha – con.</p></div>
+      <div class="feat"><div class="ic">📅</div><h3>Lịch &amp; Văn khấn <span class="badge-new">MỚI</span></h3><p>Lịch âm – dương, đếm ngược ngày giỗ, kho văn khấn 6 loại nguyên văn kèm lưu ý 3 miền.</p></div>
+      <div class="feat"><div class="ic">☁️</div><h3>Đồng bộ theo tài khoản</h3><p>Đăng nhập một lần — dữ liệu theo tài khoản, mở máy nào cũng giống nhau.</p></div>
+      <div class="feat"><div class="ic">🤝</div><h3>Dòng họ chung</h3><p>Trưởng họ tạo dòng họ, người thân tham gia bằng mã mời, ghép nhiều cây thành một.</p></div>
+      <div class="feat"><div class="ic">🕯️</div><h3>Ngày giỗ âm lịch</h3><p>Tự tính ngày giỗ theo lịch âm, nhắc trước nhiều ngày, xuất lịch .ics.</p></div>
+      <div class="feat"><div class="ic">📖</div><h3>Sách gia phả &amp; QR</h3><p>In thành sách gia phả, mã QR chia sẻ từng người hoặc cả dòng họ.</p></div>
+      <div class="feat"><div class="ic">📊</div><h3>Thống kê dòng họ</h3><p>Tổng thành viên theo đời, giới, chi nhánh, còn sống hay đã mất — rõ ràng trong một màn hình.</p></div>
+      <div class="feat"><div class="ic">🔒</div><h3>Riêng tư theo tài khoản</h3><p>Dữ liệu gia phả gắn với tài khoản của bạn — chỉ bạn mới truy cập được.</p></div>
+    </div>
+  </section>
+
+  <section id="cach-dung">
+    <h2 class="sec-title">Bắt đầu trong 1 phút</h2>
+    <p class="sec-sub">Không cần hướng dẫn dài dòng</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Đăng ký</h3><p>Chỉ cần email và mật khẩu.</p></div>
+      <div class="step"><div class="n">2</div><h3>Nhập thành viên</h3><p>Thêm từng người, app tự dựng cây và tính đời.</p></div>
+      <div class="step"><div class="n">3</div><h3>Mở mọi nơi</h3><p>Đăng nhập ở điện thoại, máy tính — dữ liệu đồng bộ.</p></div>
+    </div>
+  </section>
+
+  <section class="auth-sec" id="tai-khoan">
+    <h2 class="sec-title">Tài khoản</h2>
+    <p class="sec-sub">Miễn phí — đồng bộ cây gia phả của bạn trên mọi thiết bị</p>
+    <div class="auth-card" id="authCard">
+      <button class="btn google-btn" id="btnGoogle"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Đăng nhập bằng Google</button>
+      <div class="google-sep">hoặc đăng nhập bằng email</div>
+      <div class="auth-tabs">
+        <button id="tabLogin" class="active">Đăng nhập</button>
+        <button id="tabRegister">Đăng ký</button>
+      </div>
+      <div id="paneLogin" class="field">
+        <label>Email<input id="li_email" type="email" autocomplete="username" placeholder="email@example.com"></label>
+        <label>Mật khẩu<input id="li_pass" type="password" autocomplete="current-password" placeholder="Mật khẩu"></label>
+        <button class="btn primary" id="btnLogin">Đăng nhập</button>
+        <div><button class="linklike" id="liForgot">Quên mật khẩu?</button></div>
+      </div>
+      <div id="paneRegister" class="field" style="display:none">
+        <label>Email<input id="rg_email" type="email" autocomplete="username" placeholder="email@example.com"></label>
+        <label>Mật khẩu (tối thiểu 6 ký tự)<input id="rg_pass" type="password" autocomplete="new-password" placeholder="Mật khẩu"></label>
+        <button class="btn primary" id="btnRegister">Tạo tài khoản miễn phí</button>
+      </div>
+      <p class="msg" id="authMsg"></p>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <h2>Bắt đầu lưu giữ cội nguồn hôm nay</h2>
+    <p>Đăng ký miễn phí — cây gia phả đầu tiên của dòng họ bạn chỉ mất 1 phút.</p>
+    <a class="btn primary big" href="#tai-khoan">Đăng ký miễn phí</a>
+  </section>
+</main>
+
+<footer class="site-footer"><span class="fbrand">🏛️ Gia Phả</span> — lưu giữ cội nguồn dòng họ Việt · Dữ liệu của bạn thuộc về bạn<br><span class="muted-sm">© 2026 Vũ Lê Hoàng · Bản quyền đã được đăng ký — nghiêm cấm sao chép dưới mọi hình thức · <a href="privacy.html">Chính sách bảo mật</a> · <a href="terms.html">Điều khoản sử dụng</a></span></footer>
+
+
+<script src="js/lunar.js"></script>
+<script>
+(function () {
+  var cur = new Date(); cur.setHours(0, 0, 0, 0);
+  var viewY = cur.getFullYear(), viewM = cur.getMonth();
+  var WD = ['CHỦ NHẬT', 'THỨ HAI', 'THỨ BA', 'THỨ TƯ', 'THỨ NĂM', 'THỨ SÁU', 'THỨ BẢY'];
+  var QUOTES = [
+    ['Uống nước nhớ nguồn, ăn quả nhớ kẻ trồng cây.', 'Ca dao Việt Nam'],
+    ['Cây có gốc mới nở cành xanh ngọn, nước có nguồn mới bể rộng sông sâu.', 'Ca dao Việt Nam'],
+    ['Con người có tổ có tông, như cây có cội như sông có nguồn.', 'Ca dao Việt Nam'],
+    ['Chim có tổ, người có tông.', 'Tục ngữ Việt Nam']
+  ];
+
+  /* Ngày lễ / đặc biệt: tranh nền + nhãn tự đổi theo chủ đề */
+  function specialDay(d, l) {
+    var dl = (d.getMonth() + 1) + '/' + d.getDate(), al = l.m + '/' + l.d;
+    var LUNAR = {
+      '1/1': ['🧧', 'Tết Nguyên Đán', 'rgba(192,39,27,.38)', 1],
+      '1/15': ['🏮', 'Rằm tháng Giêng · Tết Nguyên Tiêu', 'rgba(192,39,27,.3)'],
+      '3/3': ['🍡', 'Tết Hàn Thực', 'rgba(46,125,50,.28)'],
+      '3/10': ['🏛️', 'Giỗ Tổ Hùng Vương', 'rgba(193,154,61,.4)', 1],
+      '4/15': ['🪷', 'Lễ Phật Đản', 'rgba(243,156,18,.34)'],
+      '5/5': ['🍃', 'Tết Đoan Ngọ', 'rgba(46,125,50,.32)'],
+      '7/15': ['🪷', 'Lễ Vu Lan báo hiếu', 'rgba(230,126,34,.32)'],
+      '8/15': ['🥮', 'Tết Trung Thu', 'rgba(243,156,18,.36)'],
+      '10/15': ['🏮', 'Tết Hạ Nguyên', 'rgba(41,128,185,.28)'],
+      '12/23': ['🐟', 'Ông Công ông Táo về trời', 'rgba(41,128,185,.3)']
+    };
+    var SOLAR = {
+      '1/1': ['🎆', 'Tết Dương lịch', 'rgba(41,128,185,.3)', 1],
+      '2/3': ['🇻🇳', 'Ngày thành lập Đảng Cộng sản Việt Nam', 'rgba(192,39,27,.3)'],
+      '2/14': ['💝', 'Ngày lễ tình nhân', 'rgba(214,51,132,.3)'],
+      '2/27': ['⚕️', 'Ngày Thầy thuốc Việt Nam', 'rgba(41,128,185,.28)'],
+      '3/8': ['🌹', 'Ngày Quốc tế Phụ nữ', 'rgba(214,51,132,.3)'],
+      '3/26': ['🔥', 'Ngày thành lập Đoàn TNCS Hồ Chí Minh', 'rgba(41,128,185,.28)'],
+      '4/30': ['🇻🇳', 'Ngày Giải phóng miền Nam, thống nhất đất nước', 'rgba(192,39,27,.34)', 1],
+      '5/1': ['🛠️', 'Ngày Quốc tế Lao động', 'rgba(192,39,27,.3)', 1],
+      '5/19': ['🌸', 'Ngày sinh Chủ tịch Hồ Chí Minh', 'rgba(192,39,27,.3)'],
+      '6/1': ['🎈', 'Ngày Quốc tế Thiếu nhi', 'rgba(243,156,18,.34)'],
+      '6/21': ['📰', 'Ngày Báo chí Cách mạng Việt Nam', 'rgba(41,128,185,.26)'],
+      '7/27': ['🕯️', 'Ngày Thương binh – Liệt sĩ', 'rgba(93,31,22,.3)'],
+      '8/19': ['🇻🇳', 'Ngày Cách mạng tháng Tám', 'rgba(192,39,27,.3)'],
+      '9/2': ['🇻🇳', 'Quốc khánh 2/9', 'rgba(192,39,27,.36)', 1],
+      '9/3': ['🇻🇳', 'Nghỉ lễ Quốc khánh', 'rgba(192,39,27,.3)', 1],
+      '10/10': ['🏙️', 'Ngày Giải phóng Thủ đô', 'rgba(192,39,27,.28)'],
+      '10/20': ['💐', 'Ngày Phụ nữ Việt Nam', 'rgba(214,51,132,.3)'],
+      '11/20': ['📚', 'Ngày Nhà giáo Việt Nam', 'rgba(46,125,50,.3)'],
+      '12/22': ['🎖️', 'Ngày thành lập Quân đội Nhân dân Việt Nam', 'rgba(46,125,50,.3)'],
+      '12/24': ['🎄', 'Giáng sinh', 'rgba(46,125,50,.36)'],
+      '12/25': ['🎄', 'Giáng sinh', 'rgba(46,125,50,.36)']
+    };
+    if (l.m === 12 && l.d >= 29) return { emoji: '🎋', label: 'Nghỉ Tết Nguyên Đán · tất niên', tint: 'rgba(193,154,61,.38)', off: true };
+    if (l.m === 1 && l.d <= 3 && l.d > 1) return { emoji: '🧧', label: 'Nghỉ Tết Nguyên Đán · mùng ' + l.d, tint: 'rgba(192,39,27,.34)', off: true };
+    var hit = LUNAR[al] || SOLAR[dl];
+    if (hit) return { emoji: hit[0], label: hit[1], tint: hit[2], off: !!hit[3] };
+    if (l.d === 1) return { emoji: '🌑', label: 'Mùng 1 âm lịch', tint: 'rgba(93,31,22,.26)' };
+    if (l.d === 15) return { emoji: '🌕', label: 'Ngày rằm', tint: 'rgba(243,156,18,.3)' };
+    return null;
+  }
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function render() {
+    var now = new Date();
+    var l = Lunar.solarToLunar(cur.getDate(), cur.getMonth() + 1, cur.getFullYear());
+    var cc = Lunar.canChiDay(cur), cm = Lunar.canChiMonth(l), star = Lunar.dayStar(cur);
+    var q = QUOTES[(cur.getDate() + cur.getMonth()) % QUOTES.length];
+    var isToday = iso(cur) === iso(now);
+    var sp = specialDay(cur, l);
+    document.getElementById('tcSheet').innerHTML =
+      '<div class="tc-topbar"><span>Tiết ' + Lunar.tietKhi(cur) + '</span><span>Gia Phả · Lịch việc họ</span></div>' +
+      '<div class="tc-art' + (sp ? ' special' : '') + '"' + (sp ? ' style="--tc-tint:' + sp.tint + '"' : '') + '>' +
+      (sp ? '<div class="tc-art-emoji">' + sp.emoji + '</div><div class="tc-holiday">' + sp.emoji + ' ' + sp.label + (sp.off ? ' · NGHỈ LỄ' : '') + '</div>' : '') +
+      '<label class="tc-pill-month">THÁNG ' + (cur.getMonth() + 1) + ' • ' + cur.getFullYear() + ' ▾<input type="date" id="tcDate" value="' + iso(cur) + '"></label>' +
+      '<span class="tc-pill-cc">Ngày ' + cc.text + '</span>' +
+      '<button class="tc-navbtn" id="tcPrev" type="button" aria-label="Ngày trước">‹</button>' +
+      '<div class="tc-daynum">' + cur.getDate() + '</div>' +
+      '<div class="tc-wd-pill">' + WD[cur.getDay()] + '</div>' +
+      '<button class="tc-navbtn" id="tcNext" type="button" aria-label="Ngày sau">›</button>' +
+      '</div>' +
+      '<div class="tc-quote">“' + q[0] + '”<small>— ' + q[1] + '</small></div>' +
+      '<div class="tc-3col">' +
+      '<div class="tc-col"><div class="lb">GIỜ</div><div class="big">' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + '</div>' +
+      '<div class="sub">' + (isToday ? 'Giờ hiện tại' : 'Hôm nay ' + pad(now.getDate()) + '/' + pad(now.getMonth() + 1)) + '</div></div>' +
+      '<div class="tc-col"><div class="lb">NGÀY ÂM</div><div class="big red">' + l.d + '</div>' +
+      '<div class="sub"><b>Ngày ' + cc.text + '</b></div>' +
+      '<span class="tc-seal' + (star.good ? '' : ' bad') + '">' + (star.good ? 'HOÀNG ĐẠO' : 'HẮC ĐẠO') + '</span></div>' +
+      '<div class="tc-col"><div class="lb">THÁNG ÂM</div><div class="big">' + l.m + (l.leap ? ' nhuận' : '') + '</div>' +
+      '<div class="sub">Tháng ' + cm.text + '</div><div class="sub">Năm ' + Lunar.canChi(l.y) + ' · ' + l.y + '</div></div>' +
+      '</div>';
+    document.getElementById('tcHours').innerHTML =
+      '<h3>🌟 Giờ hoàng đạo · thần ' + star.star + ' trực</h3><div class="tc-hour-grid">' +
+      Lunar.gioHoangDao(cur).map(function (g) {
+        return '<div class="tc-hour"><b>Giờ ' + g.chi + '</b><span>' + g.range + ' · ' + g.star + '</span></div>';
+      }).join('') + '</div>';
+    renderMonth();
+    document.getElementById('tcPrev').onclick = function () { cur.setDate(cur.getDate() - 1); viewY = cur.getFullYear(); viewM = cur.getMonth(); render(); };
+    document.getElementById('tcNext').onclick = function () { cur.setDate(cur.getDate() + 1); viewY = cur.getFullYear(); viewM = cur.getMonth(); render(); };
+    document.getElementById('tcDate').onchange = function () {
+      if (!this.value) return;
+      var p = this.value.split('-');
+      cur = new Date(+p[0], +p[1] - 1, +p[2]);
+      viewY = cur.getFullYear(); viewM = cur.getMonth();
+      render();
+    };
+  }
+  function renderMonth() {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var first = new Date(viewY, viewM, 1);
+    var startOff = (first.getDay() + 6) % 7;
+    var days = new Date(viewY, viewM + 1, 0).getDate();
+    var cells = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(function (d, i) {
+      return '<div class="dow' + (i === 6 ? ' sun' : '') + '">' + d + '</div>';
+    }).join('');
+    for (var i = 0; i < startOff; i++) cells += '<div></div>';
+    for (var d = 1; d <= days; d++) {
+      var dt = new Date(viewY, viewM, d);
+      var l = Lunar.solarToLunar(d, viewM + 1, viewY);
+      var cls = 'tc-cell' + (iso(dt) === iso(today) ? ' today' : '') + (iso(dt) === iso(cur) ? ' sel' : '');
+      var lunarTxt = l.d === 1 ? '1/' + l.m : String(l.d);
+      cells += '<button type="button" class="' + cls + '" data-tc-day="' + d + '">' +
+        '<span class="s">' + d + '</span>' +
+        '<span class="l' + (l.d === 1 || l.d === 15 ? ' sp' : '') + '">' + lunarTxt + '</span>' +
+        '<span class="tc-dots">' + (Lunar.dayStar(dt).good ? '<span class="hd"></span>' : '') +
+        (specialDay(dt, l) ? '<span class="hd hol"></span>' : '') + '</span></button>';
+    }
+    document.getElementById('tcMonth').innerHTML =
+      '<div class="tc-month-head"><button class="tc-mnav" id="tcMPrev" type="button">‹</button>' +
+      '<b>Lịch tháng ' + (viewM + 1) + '/' + viewY + '</b>' +
+      '<button class="tc-today-btn" id="tcToday" type="button">Hôm nay</button>' +
+      '<button class="tc-mnav" id="tcMNext" type="button">›</button></div>' +
+      '<div class="tc-mgrid">' + cells + '</div>' +
+      '<p class="tc-note" style="margin-top:10px">Số nhỏ là ngày âm · chấm xanh ngày hoàng đạo · chấm đỏ ngày lễ · chạm vào ngày để xem tờ lịch</p>';
+    document.getElementById('tcMPrev').onclick = function () { viewM--; if (viewM < 0) { viewM = 11; viewY--; } renderMonth(); };
+    document.getElementById('tcMNext').onclick = function () { viewM++; if (viewM > 11) { viewM = 0; viewY++; } renderMonth(); };
+    document.getElementById('tcToday').onclick = function () {
+      cur = new Date(); cur.setHours(0, 0, 0, 0);
+      viewY = cur.getFullYear(); viewM = cur.getMonth();
+      render();
+    };
+    document.querySelectorAll('[data-tc-day]').forEach(function (b) {
+      b.onclick = function () { cur = new Date(viewY, viewM, +b.dataset.tcDay); render(); };
+    });
+  }
+
+  function renderUpcoming() {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var out = [], seen = {};
+    for (var i = 0; i < 370 && out.length < 6; i++) {
+      var d = new Date(today); d.setDate(d.getDate() + i);
+      var l = Lunar.solarToLunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
+      var sp = specialDay(d, l);
+      if (!sp || sp.label.indexOf('âm lịch') >= 0 || sp.label === 'Ngày rằm') continue;
+      var key = sp.label.replace(/ · mùng \d+| · tất niên/g, '');
+      if (seen[key]) continue;
+      seen[key] = 1;
+      out.push({ d: d, l: l, sp: sp, days: i });
+    }
+    document.getElementById('tcUpcoming').innerHTML =
+      '<h3>🎉 Ngày lễ, Tết sắp tới</h3>' + out.map(function (o) {
+        return '<div class="tc-up-row"><span class="tc-up-emoji">' + o.sp.emoji + '</span>' +
+          '<span class="tc-up-main"><b>' + o.sp.label + '</b>' + (o.sp.off ? ' <span class="tc-off">NGHỈ LỄ</span>' : '') +
+          '<small>' + WD[o.d.getDay()].toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' +
+          pad(o.d.getDate()) + '/' + pad(o.d.getMonth() + 1) + '/' + o.d.getFullYear() +
+          ' · ' + o.l.d + '/' + o.l.m + ' ÂL</small></span>' +
+          '<span class="tc-up-days">' + (o.days === 0 ? 'Hôm nay!' : o.days === 1 ? 'Ngày mai' : 'còn ' + o.days + ' ngày') + '</span></div>';
+      }).join('');
+  }
+  render();
+  renderUpcoming();
+})();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var msg = document.getElementById('authMsg');
+  function say(t, cls) { msg.textContent = t; msg.className = 'msg ' + (cls || ''); }
+  function go() { location.href = "app.html"; }
+
+  document.getElementById('tabLogin').onclick = function () {
+    this.classList.add('active'); document.getElementById('tabRegister').classList.remove('active');
+    document.getElementById('paneLogin').style.display = ''; document.getElementById('paneRegister').style.display = 'none'; say('');
+  };
+  document.getElementById('tabRegister').onclick = function () {
+    this.classList.add('active'); document.getElementById('tabLogin').classList.remove('active');
+    document.getElementById('paneRegister').style.display = ''; document.getElementById('paneLogin').style.display = 'none'; say('');
+  };
+
+  var auth = null, ready = false;
+  function bumpCount() {
+    try {
+      var ref = firebase.firestore().collection('stats').doc('public');
+      firebase.firestore().runTransaction(function (tx) {
+        return tx.get(ref).then(function (d) {
+          var n = (d.exists && d.data().userCount) || 0;
+          tx.set(ref, { userCount: n + 1 });
+        });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  try {
+    if (window.firebase && window.GIAPHA_FIREBASE_CONFIG) {
+      firebase.initializeApp(window.GIAPHA_FIREBASE_CONFIG);
+      auth = firebase.auth(); ready = true;
+    }
+  } catch (e) { ready = false; }
+  if (!ready) {
+    document.getElementById('authCard').innerHTML = '<p class="msg">⚠️ Chưa cấu hình đăng nhập — vui lòng quay lại sau.</p>';
+  } else {
+    auth.onAuthStateChanged(function (u) {
+      if (u) {
+        document.getElementById('welcomeBar').style.display = 'block';
+        document.getElementById('ctaRow').style.display = 'none';
+        // Mở từ app đã cài (PWA): vào thẳng app
+        try {
+          if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) location.replace("app.html");
+        } catch (e) {}
+      }
+    });
+  }
+
+  document.getElementById('btnGoogle').onclick = function () {
+    if (!ready) return;
+    say('Đang mở đăng nhập Google…');
+    var provider = new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).then(function (res) {
+      if (res && res.additionalUserInfo && res.additionalUserInfo.isNewUser) bumpCount();
+      go();
+    }).catch(function (err) {
+      var t = 'Không đăng nhập được bằng Google. Thử lại.';
+      if (err && err.code === 'auth/popup-closed-by-user') t = 'Bạn đã đóng cửa sổ đăng nhập Google.';
+      else if (err && err.code === 'auth/popup-blocked') t = 'Trình duyệt đã chặn cửa sổ đăng nhập — hãy cho phép popup rồi thử lại.';
+      else if (err && err.code === 'auth/operation-not-allowed') t = 'Đăng nhập Google chưa được bật — liên hệ quản trị viên.';
+      else if (err && err.code === 'auth/unauthorized-domain') t = 'Đăng nhập Google chưa khả dụng trên tên miền này — hãy đăng nhập bằng email/mật khẩu, hoặc liên hệ quản trị viên.';
+      else if (err && err.code === 'auth/account-exists-with-different-credential') t = 'Email này đã đăng ký bằng mật khẩu — hãy đăng nhập bằng email/mật khẩu.';
+      say(t, 'err');
+    });
+  };
+
+  document.getElementById('btnLogin').onclick = function () {
+    if (!ready) return;
+    var em = document.getElementById('li_email').value.trim(), pw = document.getElementById('li_pass').value;
+    if (!em || !pw) { say('Nhập email và mật khẩu.', 'err'); return; }
+    say('Đang đăng nhập…');
+    auth.signInWithEmailAndPassword(em, pw).then(go).catch(function (err) {
+      say(err && err.code === 'auth/invalid-credential' ? 'Sai email hoặc mật khẩu.' : 'Không đăng nhập được. Thử lại.', 'err');
+    });
+  };
+  document.getElementById('btnRegister').onclick = function () {
+    if (!ready) return;
+    var em = document.getElementById('rg_email').value.trim(), pw = document.getElementById('rg_pass').value;
+    if (!em || pw.length < 6) { say('Nhập email và mật khẩu tối thiểu 6 ký tự.', 'err'); return; }
+    say('Đang tạo tài khoản…');
+    auth.createUserWithEmailAndPassword(em, pw).then(function () { bumpCount(); go(); }).catch(function (err) {
+      var t = 'Không tạo được tài khoản.';
+      if (err && err.code === 'auth/email-already-in-use') t = 'Email này đã được đăng ký — hãy đăng nhập.';
+      if (err && err.code === 'auth/weak-password') t = 'Mật khẩu quá yếu.';
+      if (err && err.code === 'auth/invalid-email') t = 'Email không hợp lệ.';
+      say(t, 'err');
+    });
+  };
+  var liForgotCd = 0, liForgotTimer = null;
+  function liForgotCooldown(sec) {
+    liForgotCd = sec;
+    var b = document.getElementById('liForgot');
+    if (liForgotTimer) { clearInterval(liForgotTimer); liForgotTimer = null; }
+    if (sec <= 0) { b.disabled = false; b.textContent = 'Quên mật khẩu?'; return; }
+    b.disabled = true;
+    b.textContent = 'Gửi lại (' + sec + 's)';
+    liForgotTimer = setInterval(function () {
+      sec--;
+      if (sec <= 0) { clearInterval(liForgotTimer); liForgotTimer = null; liForgotCd = 0; b.disabled = false; b.textContent = 'Quên mật khẩu?'; }
+      else b.textContent = 'Gửi lại (' + sec + 's)';
+    }, 1000);
+  }
+  document.getElementById('liForgot').onclick = function () {
+    if (!ready) return;
+    if (liForgotCd > 0) return;
+    var em = document.getElementById('li_email').value.trim();
+    if (!em) { say('Nhập email vào ô Email trước, rồi bấm "Quên mật khẩu?".', 'err'); return; }
+    say('Đang gửi email…');
+    auth.sendPasswordResetEmail(em).then(function () {
+      say('Đã gửi email đặt lại mật khẩu tới ' + em + '. Email gửi từ noreply@gia-pha-f72d6.firebaseapp.com — kiểm tra cả mục Spam/Thư rác, chờ khoảng 5 phút.', 'ok');
+      liForgotCooldown(60);
+    }).catch(function () { say('Không gửi được. Kiểm tra lại email.', 'err'); });
+  };
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+<script src="js/chatbot.js"></script>
+<!-- Modal Mời cà phê -->
+<div id="coffeeBg" class="coffee-bg hidden"><div class="coffee-box" id="coffeeBox"></div></div>
+<script>
+(function () {
+  var bg = document.getElementById('coffeeBg'), box = document.getElementById('coffeeBox');
+  document.getElementById('coffeeBtn').onclick = function () {
+    box.innerHTML =
+      '<button class="coffee-x" id="coffeeX">✕</button>' +
+      '<div style="font-size:48px">☕</div>' +
+      '<h2>Mời tôi một ly cà phê</h2>' +
+      '<p style="font-size:15px">Gia Phả là món quà <b>miễn phí</b> tôi dành cho mọi dòng họ Việt — mong cội nguồn không bao giờ bị lãng quên.</p>' +
+      '<p style="font-size:15px">Nếu bạn thấy app hữu ích, mời tôi một ly cà phê nhé — đó là động lực để tôi tiếp tục cập nhật tính năng mới. Cảm ơn bạn rất nhiều! 💛</p>' +
+      '<div class="coffee-qr"><img src="https://img.vietqr.io/image/vib-973512520-compact2.png?addInfo=CAFE%20GIA%20PHA&accountName=VU%20LE%20HOANG" alt="QR ủng hộ"></div>' +
+      '<p class="muted-sm" style="margin:6px 0 0">VIB · 973512520 · VU LE HOANG<br>Nội dung: CAFE GIA PHA</p>' +
+      '<p class="muted-sm" style="margin:14px 0 10px">💡 <b>Muốn có sản phẩm riêng cho mình?</b><br>Tôi nhận thiết kế &amp; lập trình website/app theo yêu cầu.</p>' +
+      '<a class="btn sm primary" href="https://zalo.me/0973512520" target="_blank" rel="noopener" style="text-decoration:none">💬 Inbox Zalo: 0973.512.520</a>';
+    document.getElementById('coffeeX').onclick = function () { bg.classList.add('hidden'); };
+    bg.classList.remove('hidden');
+  };
+  bg.addEventListener('click', function (e) { if (e.target === bg) bg.classList.add('hidden'); });
+})();
+</script>
+</body>
+</html>

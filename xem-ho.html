@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gia phả dòng họ</title>
+<meta name="description" content="Trang gia phả công khai của dòng họ — xem cây phả trực tuyến.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#20302a">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/chatbot.css">
+<style>
+/* riêng của trang công khai */
+.clan-hero{background:linear-gradient(180deg,#24382f,#1b2a23);color:var(--paper);padding:34px 0 26px;border-bottom:3px solid var(--gold)}
+.clan-hero h1{margin:0;font-size:32px;color:#fff}
+.clan-hero .sub{color:#cbbf9f;font-size:13px;margin-top:6px}
+.stats{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0 0;font-size:14px;color:#e8dcc0}
+.stats b{color:#fff}
+.tree-toolbar{display:flex;gap:8px;align-items:center;margin:18px 0 12px;flex-wrap:wrap}
+.tree-toolbar .hint{margin-left:auto;font-size:12px;color:var(--ink-soft)}
+#meritBox .event-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#meritBox .event-item{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+#meritBox .count{font-weight:700;color:var(--seal)}
+#meritBox h2,#meritBox h3{margin:.5em 0}
+.tree-body{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(46,36,24,.06)}
+#treeSvg{width:100%;height:62vh;min-height:440px;display:block;touch-action:none}
+#memberCard{position:absolute;right:12px;top:12px;width:260px;max-width:72vw;background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:14px;box-shadow:0 8px 30px rgba(46,36,24,.18);display:none}
+#memberCard h3{margin:0 0 6px;font-size:17px;padding-right:22px}
+#memberCard p{margin:5px 0;font-size:13px;color:var(--ink-soft)}
+#memberCard .x{position:absolute;top:6px;right:10px;border:none;background:none;font-size:16px;cursor:pointer;color:var(--ink-soft)}
+.profile{margin:20px 0}
+.profile h2{margin-top:0}
+.profile .pre{white-space:pre-wrap;font-size:14px;color:var(--ink);line-height:1.75}
+.cta{margin:28px 0 44px;text-align:center;padding:30px 20px}
+.cta h2{margin-top:0}
+.cta .btn{margin:4px}
+.loading{text-align:center;padding:60px 20px;color:var(--ink-soft)}
+@media(max-width:640px){.clan-hero h1{font-size:24px}.site-topbar .brand-sub{display:none}}
+</style>
+</head>
+<body>
+<header class="site-topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">🏛️</span>
+    <span><span class="brand-title">Gia Phả</span><br><span class="brand-sub">Sổ gia phả điện tử · lưu giữ cội nguồn</span></span>
+  </a>
+  <nav>
+    <a class="btn sm on-dark" id="btnJoinTop" href="#" style="display:none">🤝 Xin tham gia</a>
+    <a class="btn sm on-dark" href="/">🏠 Trang chủ</a>
+  </nav>
+</header>
+
+<section class="clan-hero">
+  <div class="wrap">
+    <h1 id="clanName">🏛️ Gia phả dòng họ</h1>
+    <div class="sub" id="clanSub">Đang tải…</div>
+    <div class="stats" id="clanStats" style="display:none"></div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div id="msgBox" style="margin-top:16px"></div>
+  <div class="tree-toolbar" id="toolbar" style="display:none">
+    <button class="btn sm ghost" id="btnFit">🗺 Vừa khung</button>
+    <button class="btn sm ghost" id="btnZoomIn">＋</button>
+    <button class="btn sm ghost" id="btnZoomOut">－</button>
+    <span class="hint">Bấm vào một người để xem thông tin</span>
+  </div>
+  <div class="tree-body" id="treeBody" style="display:none">
+    <svg id="treeSvg"></svg>
+    <div id="memberCard"><button class="x" id="cardX">✕</button><h3 id="mcName"></h3><div id="mcBody"></div></div>
+  </div>
+  <div class="card profile" id="profileBox" style="display:none"></div>
+  <div class="card" id="meritBox" style="display:none"></div>
+  <div class="card cta" id="ctaBox" style="display:none">
+    <h2>🤝 Muốn góp thêm cành lá cho cây phả này?</h2>
+    <p class="muted">Gửi cây gia phả của chi bạn — Trưởng họ sẽ xét duyệt và ghép vào cây chung.</p>
+    <a class="btn primary big" id="btnJoin2" href="#">Xin tham gia dòng họ</a>
+    <a class="btn ghost big" href="/">Tạo gia phả miễn phí</a>
+  </div>
+</main>
+
+<footer class="site-footer"><span class="fbrand">🏛️ Gia Phả</span> — lưu giữ cội nguồn dòng họ Việt · Dữ liệu của bạn thuộc về bạn</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/tree.js"></script>
+<script src="js/clan.js"></script>
+<script>
+(function () {
+  'use strict';
+  var S = window.Store; // store.js export là window.Store
+  var msgBox = document.getElementById('msgBox');
+  function err(t) { msgBox.innerHTML = '<div class="notice err">' + t + '</div>'; }
+  function fmtDate(d) {
+    if (!d) return '';
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d);
+    return m ? (+m[3]) + '/' + (+m[2]) + '/' + m[1] : d;
+  }
+
+  var data = null, gen = null, byId = {};
+  try {
+    if (!window.firebase || !window.GIAPHA_FIREBASE_CONFIG) throw 0;
+    firebase.initializeApp(window.GIAPHA_FIREBASE_CONFIG);
+    if (!Clan.init()) throw 0;
+  } catch (e) { err('⚠️ Không tải được dữ liệu. Kiểm tra mạng và thử lại.'); return; }
+
+  var q = new URLSearchParams(location.search);
+  var slug = q.get('h'), cid = q.get('c');
+  var p = slug ? Clan.resolveSlug(slug).then(function (id) { if (!id) throw 'not-public'; return id; })
+               : (cid ? Promise.resolve(cid) : Promise.reject('not-public'));
+  p.then(function (id) {
+    return Clan.getPublicClan(id).then(function (c) {
+      if (!c) throw 'not-public';
+      return Clan.getPublicTree(id).then(function (t) {
+        if (!t || !t.data) throw 'not-public';
+        return { clan: c, tree: t.data };
+      });
+    });
+  }).then(render).catch(function (e) {
+    // permission-denied với khách ẩn danh = dòng họ chưa công khai (rules chặn đọc)
+    var notPublic = (e === 'not-public' || (e && e.code === 'permission-denied'));
+    err(notPublic ? '🔒 Dòng họ này chưa công khai hoặc đường dẫn không đúng.'
+                  : '⚠️ Không tải được dữ liệu. Kiểm tra mạng và thử lại.');
+  });
+
+  function render(r) {
+    var clan = r.clan;
+    data = Clan.applyPrivacy(r.tree, clan.privacyMode);
+    (data.members || []).forEach(function (m) { byId[m.id] = m; });
+    gen = S.computeGenerations(data);
+
+    document.title = 'Gia phả ' + clan.name;
+    document.getElementById('clanName').textContent = '🏛️ ' + clan.name;
+    var nGen = 0;
+    Object.keys(gen).forEach(function (k) { if (gen[k] > nGen) nGen = gen[k]; });
+    document.getElementById('clanSub').textContent = 'Trang gia phả công khai';
+    var st = document.getElementById('clanStats');
+    st.style.display = 'flex';
+    st.innerHTML = '<span>👥 <b>' + data.members.length + '</b> thành viên</span><span>📶 <b>' + nGen + '</b> đời</span>';
+
+    if (clan.privacyMode === 'hide-living') {
+      msgBox.innerHTML = '<div class="notice privacy">🔒 Dòng họ đã ẩn thông tin chi tiết của người còn sống — chỉ hiện tên và quan hệ.</div>';
+    }
+
+    // nút tham gia (deep link kèm mã mời)
+    if (clan.inviteCode) {
+      var href = 'app.html?join=' + encodeURIComponent(clan.inviteCode);
+      var jt = document.getElementById('btnJoinTop');
+      jt.style.display = ''; jt.href = href;
+      document.getElementById('btnJoin2').href = href;
+    } else {
+      document.getElementById('btnJoin2').style.display = 'none';
+    }
+    document.getElementById('ctaBox').style.display = '';
+
+    // hồ sơ dòng họ
+    var ci = data.clanInfo || {};
+    if (ci.history || ci.huongUoc || ci.tocUoc) {
+      var pb = document.getElementById('profileBox');
+      pb.style.display = '';
+      pb.innerHTML = '<h2>📜 ' + escHtml(clan.name) + '</h2>' +
+        (ci.history ? '<h3>Phả ký — Lịch sử dòng họ</h3><p class="pre">' + escHtml(ci.history) + '</p>' : '') +
+        (ci.huongUoc ? '<h3>Hương ước</h3><p class="pre">' + escHtml(ci.huongUoc) + '</p>' : '') +
+        (ci.tocUoc ? '<h3>Tộc ước</h3><p class="pre">' + escHtml(ci.tocUoc) + '</p>' : '');
+    }
+
+    // bảng vàng công đức + QR ủng hộ
+    (function () {
+      var q = ci.qr || {};
+      var sums = {};
+      (data.funds || []).forEach(function (t) {
+        if (t.fund === 'Công đức' && t.kind !== 'chi' && t.person) {
+          sums[t.person] = (sums[t.person] || 0) + (+t.amount || 0);
+        }
+      });
+      var top = Object.keys(sums).map(function (p) { return { p: p, s: sums[p] }; })
+        .sort(function (a, b) { return b.s - a.s; }).slice(0, 10);
+      if (!(q.bank && q.account) && !top.length) return;
+      var mb = document.getElementById('meritBox');
+      mb.style.display = '';
+      var h = '<h2>🙏 Công đức dòng họ</h2>';
+      if (q.bank && q.account) {
+        h += '<div style="text-align:center;margin:10px 0"><img src="https://img.vietqr.io/image/' +
+          encodeURIComponent(q.bank) + '-' + encodeURIComponent(q.account) + '-compact2.png?accountName=' +
+          encodeURIComponent(q.name || '') + '" alt="QR ủng hộ công đức" style="width:200px;border:1px solid var(--line);border-radius:12px">' +
+          '<p class="muted-sm">' + escHtml(q.bank) + ' · ' + escHtml(q.account) + (q.name ? ' · ' + escHtml(q.name) : '') + '</p></div>';
+      }
+      if (top.length) {
+        h += '<h3>🏵️ Bảng vàng công đức</h3><div class="event-list">' + top.map(function (t, i) {
+          var medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '•';
+          return '<div class="event-item"><div>' + medal + ' <b>' + escHtml(t.p) + '</b></div><div class="count">' + Number(t.s).toLocaleString('vi-VN') + 'đ</div></div>';
+        }).join('') + '</div>';
+      }
+      mb.innerHTML = h;
+    })();
+
+    // cây
+    document.getElementById('treeBody').style.display = '';
+    document.getElementById('toolbar').style.display = 'flex';
+    TreeView.mount(document.getElementById('treeSvg'));
+    TreeView.render(data, gen, { title: clan.name });
+    setTimeout(function () { TreeView.fit(); }, 80);
+    TreeView.on('select', showCard);
+    document.getElementById('btnFit').onclick = function () { TreeView.fit(); };
+    document.getElementById('btnZoomIn').onclick = function () { var r2 = document.getElementById('treeSvg').getBoundingClientRect(); TreeView.zoomAt(r2.width / 2, r2.height / 2, 1.25); };
+    document.getElementById('btnZoomOut').onclick = function () { var r3 = document.getElementById('treeSvg').getBoundingClientRect(); TreeView.zoomAt(r3.width / 2, r3.height / 2, 1 / 1.25); };
+    document.getElementById('cardX').onclick = function () { document.getElementById('memberCard').style.display = 'none'; };
+  }
+
+  function showCard(id) {
+    var m = byId[id];
+    if (!m) return;
+    var g = gen[id] ? 'Đời ' + gen[id] + ' · ' : '';
+    var html = '<p>' + g + (m.gender === 'female' ? '👩 Nữ' : '👨 Nam') + '</p>';
+    if (m.dob) html += '<p>🎂 Sinh: ' + fmtDate(m.dob) + '</p>';
+    if (m.dod) html += '<p>🕯️ Mất: ' + fmtDate(m.dod) + '</p>';
+    else if (m.alive === false) html += '<p>🕯️ Đã mất</p>';
+    else html += '<p>🌱 Còn sống</p>';
+    document.getElementById('mcName').textContent = m.name;
+    document.getElementById('mcBody').innerHTML = html;
+    document.getElementById('memberCard').style.display = 'block';
+  }
+
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+<script src="js/chatbot.js"></script>
+</body>
+</html>
