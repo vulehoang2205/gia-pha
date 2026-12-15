@@ -528,3 +528,20 @@ body.senior-mode .brand-title{font-size:27px}
 .dir-row{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid #efe3c2}
 .dir-row:last-child{border-bottom:none}
 .dir-main{flex:1;min-width:0}
+
+/* Tờ lịch hôm nay ở Tổng quan */
+.dash-cal{background:#fffdf7;border:2px solid #c19a3d;border-radius:16px;overflow:hidden;margin-bottom:16px;box-shadow:0 4px 16px rgba(90,60,20,.12)}
+.dc-top{background:#7e2a1f;color:#f3ecda;display:flex;justify-content:space-between;padding:8px 16px;font-weight:700;font-size:14px}
+.dc-main{display:flex;gap:20px;align-items:center;padding:16px 20px;flex-wrap:wrap}
+.dc-day{text-align:center;min-width:120px}
+.dc-num{font-family:'Playfair Display',serif;font-size:64px;font-weight:800;color:#c0271b;line-height:1}
+.dc-wd{display:inline-block;background:#c0271b;color:#fff;font-weight:800;letter-spacing:1px;padding:3px 14px;border-radius:999px;margin-top:6px;font-size:13px}
+.dc-sub{color:#8a6d2f;font-size:13px;margin-top:6px}
+.dc-info{flex:1;min-width:240px}
+.dc-lunar{font-size:19px;color:#5d1f16}
+.dc-seal{display:inline-block;border:2px solid #8a7a63;color:#6b5b45;font-weight:800;letter-spacing:1px;padding:3px 12px;border-radius:8px;margin-top:8px;font-size:13px}
+.dc-seal.good{border-color:#2e7d32;color:#2e7d32;background:#e8f5e9}
+.dc-hours{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dc-hours-label{font-weight:700;color:#8a6d2f;font-size:13px}
+.dc-hour{background:#fdf3d7;border:1px solid #e8d5a3;border-radius:999px;padding:3px 10px;font-size:13px;color:#5d4a1f}
+.dc-btn{white-space:nowrap}

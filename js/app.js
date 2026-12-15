@@ -1058,11 +1058,43 @@
     return 'còn <b>' + d + '</b> ngày';
   }
 
+
+  /* Tờ lịch hôm nay ở Tổng quan (luôn hiện khi đăng nhập) */
+  function todayCalHtml() {
+    if (!window.Lunar) return '';
+    var now = new Date();
+    var l = Lunar.solarToLunar(now.getDate(), now.getMonth() + 1, now.getFullYear());
+    var cc = Lunar.canChiDay(now), cm = Lunar.canChiMonth(l), star = Lunar.dayStar(now);
+    var wd = ['CHỦ NHẬT', 'THỨ HAI', 'THỨ BA', 'THỨ TƯ', 'THỨ NĂM', 'THỨ SÁU', 'THỨ BẢY'][now.getDay()];
+    var hh = ('0' + now.getHours()).slice(-2), mm = ('0' + now.getMinutes()).slice(-2);
+    var hours = Lunar.gioHoangDao(now).map(function (g) {
+      return '<span class="dc-hour"><b>' + esc(g.name) + '</b> ' + esc(g.range) + '</span>';
+    }).join('');
+    return '<div class="dash-cal">' +
+      '<div class="dc-top"><span>Tiết ' + esc(Lunar.tietKhi(now)) + '</span><span>📅 Lịch hôm nay</span></div>' +
+      '<div class="dc-main">' +
+        '<div class="dc-day"><div class="dc-num">' + now.getDate() + '</div>' +
+        '<div class="dc-wd">' + wd + '</div>' +
+        '<div class="dc-sub">Tháng ' + (now.getMonth() + 1) + ' · ' + now.getFullYear() + ' · ' + hh + ':' + mm + '</div></div>' +
+        '<div class="dc-info">' +
+          '<div class="dc-lunar">Ngày <b>' + l.d + '</b> tháng <b>' + l.m + '</b> ÂL' + (l.leap ? ' (nhuận)' : '') + '</div>' +
+          '<div class="dc-sub">Ngày ' + esc(cc.text) + ' · Tháng ' + esc(cm.text) + ' · Năm ' + esc(Lunar.canChi(l.y)) + '</div>' +
+          '<span class="dc-seal' + (star.good ? ' good' : '') + '">' + (star.good ? 'HOÀNG ĐẠO' : 'HẮC ĐẠO') + ' · ' + esc(star.star) + '</span>' +
+          '<div class="dc-hours"><span class="dc-hours-label">🌟 Giờ hoàng đạo:</span>' + hours + '</div>' +
+        '</div>' +
+        '<button class="btn ghost sm dc-btn" id="dcGoCal">Xem lịch &amp; văn khấn →</button>' +
+      '</div></div>';
+  }
+  function wireTodayCal(box) {
+    var b = box.querySelector('#dcGoCal');
+    if (b) b.onclick = function () { switchTab('calendar'); };
+  }
+
   function renderDashboard() {
     var box = $('dashboardContent');
     $('clanNameLabel').textContent = db.clanName || 'Dòng họ';
     if (!db.members.length) {
-      box.innerHTML =
+      box.innerHTML = todayCalHtml() +
         '<div class="welcome">' +
         '<div class="welcome-mark">🌳</div>' +
         '<h2>Chào mừng đến với ' + esc(db.clanName || 'Gia Phả') + '</h2>' +
@@ -1075,6 +1107,7 @@
       $('wSample').onclick = function () {
         db = window.Sample.build(); persist(); toast('Đã tải dữ liệu mẫu 🌱'); renderDashboard();
       };
+      wireTodayCal(box);
       return;
     }
     var gens = Object.keys(gen).map(function (k) { return gen[k]; });
@@ -1086,7 +1119,7 @@
     var recent = db.members.slice().sort(function (a, b) { return (b.createdAt || '') < (a.createdAt || '') ? -1 : 1; }).slice(0, 5);
 
     var cs = S.clanStats(db);
-    var html = '';
+    var html = todayCalHtml();
     /* Banner đề xuất chờ Trưởng họ duyệt */
     var pend = pendingProposals();
     if (currentDs().type === 'clan' && pend.length) {
@@ -1140,6 +1173,7 @@
       '<button class="btn ghost" id="qBackup">💾 Sao lưu dữ liệu</button></div>';
 
     box.innerHTML = html;
+    wireTodayCal(box);
     var gbb = $('gioBannerBtn');
     if (gbb) gbb.onclick = function () { $('btnNotify').click(); };
     var pbb = $('propBannerBtn');
