@@ -81,6 +81,7 @@ td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
       <div class="toolbar">
         <input id="q" placeholder="🔍 Tìm theo email, tên dòng họ, UID…">
         <button class="btn sm" id="reload">↻ Tải lại</button>
+        <label class="muted" style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="showTest"> Hiện tài khoản test</label>
         <button class="btn sm" id="exportCsv">⬇ Xuất CSV email</button>
         <button class="btn sm" id="offlineZip">⬇ Tải bản offline (.zip)</button>
       </div>
@@ -158,16 +159,23 @@ td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
   }
   $('reload').onclick = loadUsers;
   $('q').addEventListener('input', render);
+  $('showTest').addEventListener('change', render);
 
   function effTier(u) { return u.expired ? 'classic' : u.plan; }
 
+  function isTest(u) {
+    return /test|example|demo|temp/i.test(u.email || '');
+  }
   function render() {
     var q = $('q').value.trim().toLowerCase();
+    var showTest = $('showTest') && $('showTest').checked;
     var list = users.filter(function (u) {
+      if (!showTest && isTest(u)) return false;
       return !q || (u.email + ' ' + u.clan + ' ' + u.uid).toLowerCase().indexOf(q) >= 0;
     });
-    var c = { classic: 0, gold: 0, platinum: 0, expSoon: 0, total: users.length, act7: 0, act30: 0, withEmail: 0 };
+    var c = { classic: 0, gold: 0, platinum: 0, expSoon: 0, total: users.filter(function (u) { return !isTest(u); }).length, act7: 0, act30: 0, withEmail: 0, test: 0 };
     users.forEach(function (u) {
+      if (isTest(u)) { c.test = (c.test || 0) + 1; return; }
       c[effTier(u)]++;
       if (u.email) c.withEmail++;
       var age = Date.now() - (u.updatedAt || 0);
@@ -181,7 +189,7 @@ td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
     $('statCards').innerHTML =
       stat(c.total, 'Tổng user') + stat(c.classic, '🥉 Classic') + stat(c.gold, '🥇 Gold') +
       stat(c.platinum, '💎 Platinum') + stat(c.expSoon, '⏳ Hết hạn trong 7 ngày', c.expSoon > 0) +
-      stat(c.withEmail, '📧 Có email đăng nhập') + stat(c.act7, '🟢 Hoạt động 7 ngày') + stat(c.act30, '🟢 Hoạt động 30 ngày');
+      stat(c.test, '🧪 Tài khoản test (đã ẩn)') + stat(c.withEmail, '📧 Có email đăng nhập') + stat(c.act7, '🟢 Hoạt động 7 ngày') + stat(c.act30, '🟢 Hoạt động 30 ngày');
     $('rows').innerHTML = list.map(function (u) {
       var untilHtml;
       if (u.plan === 'classic' || !u.until) untilHtml = '<span class="muted">—</span>';
@@ -261,6 +269,7 @@ td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
   $('exportCsv').onclick = function () {
     var rows = [['Email', 'UID', 'Dong ho', 'So thanh vien', 'Goi', 'Het han', 'Cap nhat cuoi']];
     users.forEach(function (u) {
+      if (isTest(u)) return;
       rows.push([u.email, u.uid, u.clan, u.members, u.plan, u.until || '',
         u.updatedAt ? new Date(u.updatedAt).toISOString() : '']);
     });
