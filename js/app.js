@@ -347,7 +347,7 @@
     if (note) {
       note.hidden = false;
       note.innerHTML = authChecked
-        ? '🔒 Vui lòng <b>đăng nhập</b> hoặc <b>tạo tài khoản miễn phí</b> để sử dụng app Gia Phả.'
+        ? '🔒 Vui lòng <b>đăng nhập</b> để sử dụng app Gia Phả. Chưa có tài khoản? Liên hệ Zalo <b>0973.512.520</b> để đăng ký.'
         : '⏳ Đang kiểm tra đăng nhập…';
       if (!locked) note.hidden = true;
     }
@@ -416,24 +416,7 @@
       msg.textContent = '❌ ' + t;
     });
   };
-  $('acRegister').onclick = function () {
-    var msg = $('accountMsg');
-    if (!window.Cloud || !Cloud.supported) { msg.textContent = 'Chưa cấu hình Firebase.'; return; }
-    var email = $('ac_email').value.trim(), pw = $('ac_pass').value;
-    if (!email || pw.length < 6) { msg.textContent = 'Nhập email và mật khẩu tối thiểu 6 ký tự.'; return; }
-    msg.textContent = 'Đang tạo tài khoản…';
-    Cloud.register(email, pw).then(function () {
-      msg.textContent = '';
-      closeModals();
-      toast('Tạo tài khoản thành công ☁️');
-      Cloud.bumpUserCount();
-    }).catch(function (err) {
-      var t = 'Không tạo được tài khoản.';
-      if (err && err.code === 'auth/email-already-in-use') t = 'Email này đã được đăng ký — hãy đăng nhập.';
-      if (err && err.code === 'auth/weak-password') t = 'Mật khẩu quá yếu (tối thiểu 6 ký tự).';
-      msg.textContent = '❌ ' + t;
-    });
-  };
+  /* Đăng ký mới: liên hệ Zalo (nút trong app.html) */
   $('acLogout').onclick = function () {
     if (currentDs().type === 'clan') backToPersonal();
     if (window.Cloud && Cloud.supported) Cloud.logout().then(function () { closeModals(); toast('Đã đăng xuất'); });

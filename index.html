@@ -180,7 +180,7 @@
       <h1>Lưu giữ <span class="accent">cội nguồn</span><br>dòng họ Việt</h1>
       <p class="lead">Cây phả trực quan, nhắc ngày giỗ âm lịch, lịch âm – dương và kho văn khấn 3 miền — mở ở điện thoại hay máy tính đều thấy giống nhau. Nhiều chi, nhiều nơi cùng ghép thành một dòng họ chung.</p>
       <div class="cta-row" id="ctaRow" style="margin-top:18px">
-        <a class="btn primary big" href="#tai-khoan">Đăng ký miễn phí</a>
+        <a class="btn primary big" href="#tai-khoan">Liên hệ đăng ký</a>
         <button class="btn big coffee-cta" id="coffeeBtn">☕ Mời tôi 1 ly cafe</button>
       </div>
       <div class="hero-trust"><span>Miễn phí toàn bộ tính năng</span><span>Không cần cài đặt</span><span>Dùng trên mọi thiết bị</span></div>
@@ -209,7 +209,7 @@
       <div class="tc-card2" id="tcHours"></div>
       <div class="tc-card2" id="tcMonth"></div>
       <div class="tc-card2" id="tcUpcoming"></div>
-      <p class="tc-note">Muốn xem ngày đẹp cho giỗ Tổ, động thổ, cưới hỏi… và văn khấn tự điền sớ? <a href="#tai-khoan">Đăng ký miễn phí</a> vào tab Lịch &amp; Văn khấn trong app.</p>
+      <p class="tc-note">Muốn xem ngày đẹp cho giỗ Tổ, động thổ, cưới hỏi… và văn khấn tự điền sớ? <a href="#tai-khoan">Liên hệ đăng ký</a> vào tab Lịch &amp; Văn khấn trong app.</p>
     </div>
   </section>
 
@@ -293,7 +293,7 @@
     <h2 class="sec-title">Bắt đầu trong 1 phút</h2>
     <p class="sec-sub">Không cần hướng dẫn dài dòng</p>
     <div class="steps">
-      <div class="step"><div class="n">1</div><h3>Đăng ký</h3><p>Chỉ cần email và mật khẩu.</p></div>
+      <div class="step"><div class="n">1</div><h3>Liên hệ đăng ký</h3><p>Nhắn Zalo 0973.512.520 để được tạo tài khoản.</p></div>
       <div class="step"><div class="n">2</div><h3>Nhập thành viên</h3><p>Thêm từng người, app tự dựng cây và tính đời.</p></div>
       <div class="step"><div class="n">3</div><h3>Mở mọi nơi</h3><p>Đăng nhập ở điện thoại, máy tính — dữ liệu đồng bộ.</p></div>
     </div>
@@ -316,9 +316,9 @@
         <div><button class="linklike" id="liForgot">Quên mật khẩu?</button></div>
       </div>
       <div id="paneRegister" class="field" style="display:none">
-        <label>Email<input id="rg_email" type="email" autocomplete="username" placeholder="email@example.com"></label>
-        <label>Mật khẩu (tối thiểu 6 ký tự)<input id="rg_pass" type="password" autocomplete="new-password" placeholder="Mật khẩu"></label>
-        <button class="btn primary" id="btnRegister">Tạo tài khoản miễn phí</button>
+        <p style="margin:4px 0 12px">📩 Đăng ký tài khoản mới vui lòng <b>liên hệ trực tiếp</b> để được tạo tài khoản và hướng dẫn sử dụng:</p>
+        <a class="btn primary" href="https://zalo.me/0973512520" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">💬 Liên hệ Zalo: 0973.512.520</a>
+        <p class="muted-sm" style="margin-top:10px">Đã có tài khoản? Chuyển sang tab Đăng nhập.</p>
       </div>
       <p class="msg" id="authMsg"></p>
     </div>
@@ -326,8 +326,8 @@
 
   <section class="cta-band">
     <h2>Bắt đầu lưu giữ cội nguồn hôm nay</h2>
-    <p>Đăng ký miễn phí — cây gia phả đầu tiên của dòng họ bạn chỉ mất 1 phút.</p>
-    <a class="btn primary big" href="#tai-khoan">Đăng ký miễn phí</a>
+    <p>Đăng ký tài khoản vui lòng liên hệ Zalo 0973.512.520 — mình tạo tài khoản và hướng dẫn tận tình.</p>
+    <a class="btn primary big" href="#tai-khoan">Liên hệ đăng ký</a>
   </section>
 </main>
 
@@ -583,19 +583,7 @@
       say(err && err.code === 'auth/invalid-credential' ? 'Sai email hoặc mật khẩu.' : 'Không đăng nhập được. Thử lại.', 'err');
     });
   };
-  document.getElementById('btnRegister').onclick = function () {
-    if (!ready) return;
-    var em = document.getElementById('rg_email').value.trim(), pw = document.getElementById('rg_pass').value;
-    if (!em || pw.length < 6) { say('Nhập email và mật khẩu tối thiểu 6 ký tự.', 'err'); return; }
-    say('Đang tạo tài khoản…');
-    auth.createUserWithEmailAndPassword(em, pw).then(function () { bumpCount(); go(); }).catch(function (err) {
-      var t = 'Không tạo được tài khoản.';
-      if (err && err.code === 'auth/email-already-in-use') t = 'Email này đã được đăng ký — hãy đăng nhập.';
-      if (err && err.code === 'auth/weak-password') t = 'Mật khẩu quá yếu.';
-      if (err && err.code === 'auth/invalid-email') t = 'Email không hợp lệ.';
-      say(t, 'err');
-    });
-  };
+  /* Đăng ký mới: liên hệ Zalo */
   var liForgotCd = 0, liForgotTimer = null;
   function liForgotCooldown(sec) {
     liForgotCd = sec;
