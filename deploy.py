@@ -10,7 +10,7 @@ FILES = [
     "css/style.css", "css/site.css", "css/chatbot.css",
     "js/lunar.js", "js/store.js", "js/tree.js", "js/sample.js", "js/app.js", "js/app2.js",
     "js/kinship.js", "js/gallery.js", "js/qrcode.min.js", "js/gedcom.js", "js/pdfimport.js", "js/chatbot.js",
-    "js/vankhan.js", "js/firebase-config.js", "js/cloud.js", "js/clan.js",
+    "js/vankhan.js", "js/anticopy.js", "js/firebase-config.js", "js/cloud.js", "js/clan.js",
     "img/hero-tree.jpg", "img/hero-family.jpg", "img/lich-viec-ho.jpg", "img/tong-quan.jpg",
     "icons/icon-192.png", "icons/icon-512.png",
     "icons/maskable-512.png", "icons/apple-touch-icon.png",

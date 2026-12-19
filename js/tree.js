@@ -502,6 +502,11 @@
       var ctx = cv.getContext('2d');
       ctx.fillStyle = '#fdfcf7'; ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      /* Đóng dấu nguồn ở góc dưới ảnh xuất */
+      ctx.font = '600 ' + Math.max(13, Math.round(13 * scale)) + 'px sans-serif';
+      ctx.fillStyle = 'rgba(166,58,43,.75)';
+      ctx.textAlign = 'right';
+      ctx.fillText('🏛️ Gia Phả — giaphadongho.io.vn', cv.width - 14 * scale, cv.height - 12 * scale);
       cv.toBlob(function (blob) {
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);

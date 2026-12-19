@@ -64,7 +64,11 @@
     /* Đăng nhập bằng tài khoản Google (cần bật provider Google trong Firebase Console) */
     loginWithGoogle: function () {
       var provider = new firebase.auth.GoogleAuthProvider();
-      return this.auth.signInWithPopup(provider);
+      var self = this;
+      return this.auth.signInWithPopup(provider).then(function (res) {
+        if (res && res.additionalUserInfo && res.additionalUserInfo.isNewUser) self.bumpUserCount();
+        return res;
+      });
     },
     logout: function () {
       this.stopListener();
