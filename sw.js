@@ -1,5 +1,5 @@
 /* Gia Phả — service worker: offline-first, chỉ cache file của app */
-var CACHE = 'giapha-v89';
+var CACHE = 'giapha-v91';
 var FILES = [
   './', 'index.html', 'app.html', 'xem-ho.html', 'demo.html', 'danh-ba.html', 'admin.html', 'privacy.html', 'terms.html', 'manifest.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
