@@ -355,19 +355,32 @@
     if (locked) m.classList.remove('hidden');
     else m.classList.add('hidden');
   }
-  /* Chế độ người cao tuổi: chữ to, nút to */
+  /* Cỡ chữ 3 mức: thường / to / rất to — bấm nút xoay vòng, nhớ lựa chọn.
+     Điện thoại chưa chọn lần nào thì mặc định mức To. */
+  var FONT_LABELS = ['👴 Chữ thường', '👴 Chữ to', '👴 Chữ rất to'];
+  function fontLevel() {
+    var v = null;
+    try { v = localStorage.getItem('giapha_font'); } catch (e) {}
+    if (v === null) {
+      var old = null;
+      try { old = localStorage.getItem('giapha_senior'); } catch (e) {}
+      if (old !== null) return old === '1' ? 1 : 0;
+      return window.innerWidth <= 640 ? 1 : 0;
+    }
+    return Math.max(0, Math.min(2, parseInt(v, 10) || 0));
+  }
   function applySenior() {
-    var on = false;
-    try { on = localStorage.getItem('giapha_senior') === '1'; } catch (e) {}
-    document.body.classList.toggle('senior-mode', on);
+    var lv = fontLevel();
+    document.body.classList.toggle('senior-mode', lv >= 1);
+    document.body.classList.toggle('senior-xl', lv >= 2);
     var b = $('seniorBtn');
-    if (b) b.innerHTML = on ? '👴 Chữ thường' : '👴 Chữ to';
+    if (b) b.innerHTML = FONT_LABELS[lv];
   }
   $('seniorBtn').onclick = function () {
-    var on = !document.body.classList.contains('senior-mode');
-    try { localStorage.setItem('giapha_senior', on ? '1' : '0'); } catch (e) {}
+    var lv = (fontLevel() + 1) % 3;
+    try { localStorage.setItem('giapha_font', String(lv)); } catch (e) {}
     applySenior();
-    toast(on ? 'Đã bật chế độ chữ to 👴' : 'Đã tắt chế độ chữ to');
+    toast('Cỡ chữ: ' + FONT_LABELS[lv].replace('👴 ', '') + ' 👴');
   };
   applySenior();
   $('accountForm').addEventListener('submit', function (e) {

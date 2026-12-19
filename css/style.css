@@ -570,3 +570,15 @@ body.senior-mode .brand-title{font-size:27px}
   .dc-art img{object-position:center 30%}
   .dc-main{padding:14px 16px 16px}
 }
+
+/* Cỡ chữ mức Rất to */
+body.senior-xl{font-size:22px}
+body.senior-xl .muted-sm{font-size:16px}
+body.senior-xl .btn{font-size:19px;padding:14px 22px}
+body.senior-xl .btn.sm{font-size:17px;padding:11px 16px}
+body.senior-xl input,body.senior-xl select,body.senior-xl textarea{font-size:19px;padding:13px 15px}
+body.senior-xl .tab{font-size:18px;padding:14px 18px}
+body.senior-xl h2{font-size:32px}
+body.senior-xl h3{font-size:25px}
+body.senior-xl .dc-lunar{font-size:22px}
+body.senior-xl .event-item{font-size:18px}
